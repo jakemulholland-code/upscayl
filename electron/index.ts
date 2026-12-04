@@ -21,6 +21,16 @@ import { FEATURE_FLAGS } from "../common/feature-flags";
 import settings from "electron-settings";
 import pasteImage from "./commands/paste-image";
 import path from "path";
+import {
+  getResults,
+  resolveInputs,
+  selectFiles,
+  showInFolder,
+} from "./commands/inputs-and-results";
+
+// The app was renamed (Upscayl -> Paramount Upscaler), which would move its
+// data folder and lose saved settings. Keep using the original folder.
+app.setPath("userData", path.join(app.getPath("appData"), "Upscayl"));
 
 // INITIALIZATION
 log.initialize({ preload: true });
@@ -96,6 +106,14 @@ ipcMain.on(ELECTRON_COMMANDS.OPEN_LOG_FOLDER, () => {
 ipcMain.handle(ELECTRON_COMMANDS.SELECT_FOLDER, selectFolder);
 
 ipcMain.handle(ELECTRON_COMMANDS.SELECT_FILE, selectFile);
+
+ipcMain.handle(ELECTRON_COMMANDS.SELECT_FILES, selectFiles);
+
+ipcMain.handle(ELECTRON_COMMANDS.RESOLVE_INPUTS, resolveInputs);
+
+ipcMain.handle(ELECTRON_COMMANDS.GET_RESULTS, getResults);
+
+ipcMain.on(ELECTRON_COMMANDS.SHOW_IN_FOLDER, showInFolder);
 
 ipcMain.on(ELECTRON_COMMANDS.GET_MODELS_LIST, getModelsList);
 

@@ -66,3 +66,28 @@ export type BatchUpscaylPayload = {
   /** Product fill % along its longest side on a square canvas (0 = off). */
   productFillPercent?: number;
 };
+
+/** What the user dropped or picked, sorted into images and folders. */
+export type ResolvedInputs = {
+  images: string[];
+  folders: { path: string; count: number; images: string[] }[];
+};
+
+/** Ask for details of finished outputs. */
+export type GetResultsRequest =
+  | { kind: "images"; pairs: { original: string; output: string }[] }
+  | { kind: "folder"; inputFolder: string; outputFolder: string };
+
+export type ResultItem = {
+  name: string;
+  original: string;
+  output: string | null;
+  width: number | null;
+  height: number | null;
+  bytes: number | null;
+  originalWidth: number | null;
+  originalHeight: number | null;
+  originalBytes: number | null;
+  status: "ok" | "warning" | "failed";
+  notes: string[];
+};

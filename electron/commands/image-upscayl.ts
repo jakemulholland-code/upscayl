@@ -196,7 +196,8 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
           }
         }
         mainWindow.webContents.send(ELECTRON_COMMANDS.UPSCAYL_DONE, outFile);
-        showNotification("Upscayl", "Image upscayled successfully!");
+        // No per-image notification: the app notifies once when a whole
+        // job (one or many images) is finished.
       }
     };
 

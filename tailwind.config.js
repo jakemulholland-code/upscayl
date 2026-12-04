@@ -16,6 +16,10 @@ module.exports = {
   prefix: "",
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["Sora", "sans-serif"],
+        display: ["Fraunces", "serif"],
+      },
       animation: {
         marquee: "marquee 25s linear infinite",
         marquee2: "marquee2 25s linear infinite",
@@ -41,9 +45,23 @@ module.exports = {
         128: "28rem",
       },
       colors: {
-        border: daisyuiColorObj["primary"],
-        input: daisyuiColorObj["base-content"],
-        ring: daisyuiColorObj["base-content"],
+        pd: {
+          ink: "#1a1a1a",
+          text: "#2a2a2a",
+          muted: "#6a6a6a",
+          muted2: "#a3a3a3",
+          line: "#ededed",
+          line2: "#dedede",
+          surface2: "#f6f7f8",
+          surface3: "#fbfbfc",
+          teal: "#01C6A3",
+          "teal-dark": "#008475",
+          amber: "#E8A828",
+          red: "#DA1A50",
+        },
+        border: "#ededed",
+        input: "#dedede",
+        ring: "#01C6A3",
         background: daisyuiColorObj["base-100"],
         foreground: daisyuiColorObj["base-content"],
         primary: {
@@ -103,8 +121,41 @@ module.exports = {
     require("@tailwindcss/typography"),
   ],
   daisyui: {
-    darkTheme: "upscayl",
+    darkTheme: "paramount",
     themes: [
+      {
+        // Paramount Digital light / editorial theme (default).
+        paramount: {
+          primary: "#008475",
+          "primary-content": "#ffffff",
+          secondary: "#01C6A3",
+          "secondary-content": "#0b2b26",
+          accent: "#01C6A3",
+          "accent-content": "#0b2b26",
+          neutral: "#1a1a1a",
+          "neutral-content": "#ffffff",
+          "base-100": "#ffffff",
+          "base-200": "#f6f7f8",
+          "base-300": "#ededed",
+          "base-content": "#2a2a2a",
+          info: "#008475",
+          success: "#01C6A3",
+          "success-content": "#0b2b26",
+          warning: "#E8A828",
+          "warning-content": "#3a2a05",
+          error: "#DA1A50",
+          "error-content": "#ffffff",
+          "--rounded-box": "14px",
+          "--rounded-btn": "9px",
+          "--rounded-badge": "20px",
+          "--animation-btn": "0.2s",
+          "--animation-input": "0.2s",
+          "--btn-focus-scale": "0.98",
+          "--border-btn": "1px",
+          "--tab-border": "1px",
+          "--tab-radius": "9px",
+        },
+      },
       {
         upscayl: {
           primary: "#334155",

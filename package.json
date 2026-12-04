@@ -2,7 +2,7 @@
   "name": "upscayl",
   "private": true,
   "version": "2.15.0",
-  "productName": "Upscayl",
+  "productName": "Paramount Upscaler",
   "author": {
     "name": "Nayam Amarshe",
     "email": "nayam.emikx@aleeas.com",
@@ -23,7 +23,7 @@
   ],
   "email": "nayam.emikx@aleeas.com",
   "license": "AGPL-3.0",
-  "description": "Upscayl - Free and Open Source AI Image Upscaler",
+  "description": "Paramount Upscaler - AI image upscaler for product images (based on Upscayl)",
   "keywords": [
     "AI",
     "Upscaler",
@@ -71,9 +71,9 @@
     "validate-schema": "node scripts/validate-schema.js"
   },
   "build": {
-    "productName": "Upscayl",
+    "productName": "Paramount Upscaler",
     "appId": "org.upscayl.Upscayl",
-    "artifactName": "${name}-${version}-${os}.${ext}",
+    "artifactName": "paramount-upscaler-${version}-${os}.${ext}",
     "afterSign": "./notarize.js",
     "asar": true,
     "asarUnpack": [
@@ -226,6 +226,8 @@
     "typescript": "^4.8.4"
   },
   "dependencies": {
+    "@fontsource/fraunces": "^5.3.0",
+    "@fontsource/sora": "^5.3.0",
     "@radix-ui/react-dialog": "^1.1.4",
     "@radix-ui/react-popover": "^1.1.4",
     "@radix-ui/react-scroll-area": "^1.2.2",

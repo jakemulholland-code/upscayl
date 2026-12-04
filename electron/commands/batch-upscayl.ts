@@ -241,7 +241,7 @@ const batchUpscayl = async (event, payload: BatchUpscaylPayload) => {
         );
       }
       if (imageErrors.length === 0) {
-        showNotification("Upscayled", "Images upscayled successfully!");
+        showNotification("Paramount Upscaler", "Your images are ready.");
       } else {
         mainWindow.webContents.send(
           ELECTRON_COMMANDS.UPSCAYL_WARNING,
@@ -249,7 +249,7 @@ const batchUpscayl = async (event, payload: BatchUpscaylPayload) => {
         );
         showNotification(
           "Upscayled",
-          `Images were upscayled, but ${imageErrors.length} could not be processed.`,
+          `Images are ready, but ${imageErrors.length} could not be processed.`,
         );
       }
     } else {

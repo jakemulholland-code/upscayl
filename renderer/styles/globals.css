@@ -42,7 +42,7 @@
 @layer base {
   * {
     @apply select-none border-border;
-    font-family: "Poppins", sans-serif;
+    font-family: "Sora", sans-serif;
   }
   body {
     @apply bg-background text-foreground;
@@ -303,4 +303,113 @@
     transform: perspective(120px) rotateX(-360deg) rotateY(-179.9deg);
     -webkit-transform: perspective(120px) rotateX(-360deg) rotateY(-359.9deg);
   }
+}
+
+/* ===================================================================
+   PARAMOUNT DIGITAL THEME
+   Light / editorial: white surfaces, hairline borders, Fraunces
+   headings, teal accents used sparingly.
+   =================================================================== */
+
+[data-theme="paramount"] body,
+[data-theme="paramount"] {
+  background: #ffffff;
+  color: #2a2a2a;
+  font-weight: 300;
+}
+
+[data-theme="paramount"] .btn {
+  @apply h-9 !min-h-min px-4 py-2 text-xs font-semibold normal-case tracking-wide shadow-none;
+}
+[data-theme="paramount"] .btn-primary {
+  @apply border-pd-teal-dark bg-pd-teal-dark text-white hover:border-pd-teal hover:bg-pd-teal hover:text-pd-ink;
+}
+[data-theme="paramount"] .btn-secondary,
+[data-theme="paramount"] .btn-outline {
+  @apply border-pd-line2 bg-white text-pd-text hover:border-pd-teal hover:bg-white;
+}
+[data-theme="paramount"] .btn-accent {
+  @apply border-pd-teal bg-white text-pd-teal-dark hover:bg-white;
+}
+[data-theme="paramount"] .input,
+[data-theme="paramount"] .select,
+[data-theme="paramount"] .textarea {
+  @apply rounded-[9px] border border-pd-line2 bg-pd-surface2 text-sm font-normal text-pd-text focus:border-pd-teal focus:bg-white focus:outline-none;
+}
+[data-theme="paramount"] .toggle {
+  --tglbg: #ffffff;
+  @apply border-pd-line2 bg-pd-line2 checked:border-pd-teal-dark checked:bg-pd-teal-dark;
+}
+[data-theme="paramount"] .checkbox {
+  @apply rounded border-pd-line2 checked:border-pd-teal-dark;
+  --chkbg: #008475;
+  --chkfg: #ffffff;
+}
+[data-theme="paramount"] .range {
+  --range-shdw: #008475;
+}
+[data-theme="paramount"] .badge {
+  @apply border-pd-line bg-pd-surface2 text-[0.6rem] font-semibold uppercase text-pd-muted;
+}
+
+@layer components {
+  .pd-display {
+    font-family: "Fraunces", serif;
+    @apply text-pd-ink;
+  }
+  .pd-kicker {
+    @apply text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-pd-teal-dark;
+  }
+  .pd-label {
+    @apply text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-pd-muted;
+  }
+  .pd-panel {
+    @apply rounded-[14px] border border-pd-line bg-white;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+  }
+  .pd-chip {
+    @apply inline-flex items-center gap-1.5 rounded-[9px] border border-pd-line2 bg-pd-surface2 px-3 py-1.5 text-xs font-normal text-pd-text transition-colors hover:border-pd-teal;
+  }
+  .pd-chip-on {
+    @apply border-pd-teal bg-[rgba(1,198,163,0.06)] font-medium text-pd-teal-dark;
+  }
+  .pd-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-[9px] bg-pd-teal-dark px-6 py-3 text-[0.76rem] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-pd-teal hover:text-pd-ink disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .pd-btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-[9px] border border-pd-line2 bg-white px-3 py-1.5 text-xs font-medium text-pd-text transition-colors hover:border-pd-teal;
+  }
+  .pd-dot {
+    @apply inline-block h-2 w-2 rounded-full bg-pd-teal;
+    animation: pd-pulse 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes pd-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+[data-theme="paramount"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+[data-theme="paramount"] ::-webkit-scrollbar-thumb {
+  background: #dedede;
+  border: 3px solid #ffffff;
+}
+
+/* Faint checkerboard behind previews so transparent PNGs read as such. */
+.checker {
+  background-color: #fbfbfc;
+  background-image: linear-gradient(45deg, #f1f1f2 25%, transparent 25%),
+    linear-gradient(-45deg, #f1f1f2 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #f1f1f2 75%),
+    linear-gradient(-45deg, transparent 75%, #f1f1f2 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 }

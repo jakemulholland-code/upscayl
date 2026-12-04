@@ -29,6 +29,15 @@ export type ProductFramingResult = {
 
 export const FRAMING_EXTENSIONS = ["png", "jpg", "jpeg", "webp"];
 
+/**
+ * Notes from the last framing of each output file, keyed by normalised
+ * path, so the results gallery can show why an image needs a look.
+ */
+const framingNotes = new Map<string, string[]>();
+const noteKey = (file: string) => path.resolve(file).toLowerCase();
+export const getFramingNotes = (file: string) =>
+  framingNotes.get(noteKey(file)) ?? [];
+
 /** How different (0-255 per channel) colours can be and still count as background. */
 const BACKGROUND_THRESHOLD = 24;
 
@@ -174,5 +183,6 @@ export const applyProductFraming = async (
     await fs.promises.writeFile(file, out);
   }
 
+  framingNotes.set(noteKey(file), warnings);
   return { changed, width, height, productFill, warnings };
 };

@@ -20,7 +20,7 @@ const createMainWindow = () => {
     minHeight: 500,
     minWidth: 600,
     show: false,
-    backgroundColor: "#171717",
+    backgroundColor: "#ffffff",
     webPreferences: {
       nodeIntegration: true,
       nodeIntegrationInWorker: true,
@@ -52,22 +52,9 @@ const createMainWindow = () => {
 
   fetchLocalStorage();
 
-  if (!electronIsDev) {
-    console.log("🚀 Checking for updates");
-    mainWindow.webContents
-      .executeJavaScript('localStorage.getItem("autoUpdate");', true)
-      .then((lastSaved: string | null) => {
-        if (
-          lastSaved === null ||
-          lastSaved === undefined ||
-          lastSaved === "true"
-        ) {
-          autoUpdater.checkForUpdates();
-        } else {
-          console.log("🚀 Auto Update is disabled");
-        }
-      });
-  }
+  // Auto-update is off: it would replace this build with the official
+  // Upscayl release from GitHub.
+  console.log("🚀 Auto update disabled in this build");
 
   mainWindow.webContents.send(ELECTRON_COMMANDS.OS, getPlatform());
 

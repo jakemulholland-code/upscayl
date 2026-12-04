@@ -1,0 +1,448 @@
+"use client";
+import React, { useState } from "react";
+import { useAtom } from "jotai";
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  FolderIcon,
+  ImageUpIcon,
+  XIcon,
+} from "lucide-react";
+import { ELECTRON_COMMANDS } from "@common/electron-commands";
+import { ResolvedInputs } from "@common/types/types";
+import {
+  minDimensionAtom,
+  productFillPercentAtom,
+  rememberOutputFolderAtom,
+  saveImageAsAtom,
+  savedOutputPathAtom,
+  scaleAtom,
+  useCustomWidthAtom,
+} from "@/atoms/user-settings-atom";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { useToast } from "@/components/ui/use-toast";
+import { JobProgress } from "./use-upscale-job";
+
+export const EMPTY_INPUTS: ResolvedInputs = { images: [], folders: [] };
+
+const baseName = (p: string) => p.split(/[\\/]/).filter(Boolean).pop() ?? p;
+
+export const countImages = (inputs: ResolvedInputs) =>
+  inputs.images.length +
+  inputs.folders.reduce((sum, folder) => sum + folder.count, 0);
+
+function OptionChip({
+  label,
+  on,
+  children,
+}: {
+  label: React.ReactNode;
+  on?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button className={`pd-chip ${on ? "pd-chip-on" : ""}`}>
+          {label}
+          <ChevronDownIcon className="h-3 w-3 opacity-60" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="w-64 rounded-[12px] border-pd-line bg-white p-3 text-xs text-pd-text shadow-[0_8px_24px_rgba(16,24,40,0.08)]">
+        {children}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function ChoiceRow({
+  selected,
+  onClick,
+  children,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex w-full items-center justify-between rounded-[9px] px-2.5 py-2 text-left hover:bg-pd-surface3 ${
+        selected ? "font-medium text-pd-teal-dark" : ""
+      }`}
+    >
+      <span>{children}</span>
+      {selected && <CheckIcon className="h-3.5 w-3.5" />}
+    </button>
+  );
+}
+
+export function StartScreen({
+  inputs,
+  setInputs,
+  onRun,
+  onStop,
+  running,
+  progress,
+}: {
+  inputs: ResolvedInputs;
+  setInputs: (inputs: ResolvedInputs) => void;
+  onRun: () => void;
+  onStop: () => void;
+  running: boolean;
+  progress: JobProgress;
+}) {
+  const { toast } = useToast();
+  const [dragging, setDragging] = useState(false);
+
+  const [minDimension, setMinDimension] = useAtom(minDimensionAtom);
+  const [productFill, setProductFill] = useAtom(productFillPercentAtom);
+  const [scale, setScale] = useAtom(scaleAtom);
+  const [useCustomWidth] = useAtom(useCustomWidthAtom);
+  const [format, setFormat] = useAtom(saveImageAsAtom);
+  const [useChosenFolder, setUseChosenFolder] = useAtom(
+    rememberOutputFolderAtom,
+  );
+  const [chosenFolder, setChosenFolder] = useAtom(savedOutputPathAtom);
+
+  const total = countImages(inputs);
+  const productReady = minDimension > 0 || productFill > 0;
+
+  const resolve = async (paths: string[]) => {
+    if (paths.length === 0) return;
+    const resolved: ResolvedInputs = await window.electron.invoke(
+      ELECTRON_COMMANDS.RESOLVE_INPUTS,
+      paths,
+    );
+    if (countImages(resolved) === 0) {
+      toast({
+        title: "No images found",
+        description: "Drop PNG, JPG or WebP images, or a folder of them.",
+      });
+      return;
+    }
+    setInputs(resolved);
+  };
+
+  const onDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    if (running) return;
+    const paths = Array.from(e.dataTransfer.files)
+      .map((file) => window.electron.getPathForFile(file))
+      .filter(Boolean);
+    resolve(paths);
+  };
+
+  const browseFiles = async () => {
+    const files: string[] = await window.electron.invoke(
+      ELECTRON_COMMANDS.SELECT_FILES,
+    );
+    resolve(files ?? []);
+  };
+
+  const chooseFolder = async () => {
+    const folder: string | null = await window.electron.invoke(
+      ELECTRON_COMMANDS.SELECT_FOLDER,
+    );
+    if (folder) resolve([folder]);
+  };
+
+  const chooseOutputFolder = async () => {
+    const folder: string | null = await window.electron.invoke(
+      ELECTRON_COMMANDS.SELECT_FOLDER,
+    );
+    if (folder) {
+      setChosenFolder(folder);
+      setUseChosenFolder(true);
+    }
+  };
+
+  const selectionSummary = () => {
+    if (inputs.folders.length === 1 && inputs.images.length === 0) {
+      const folder = inputs.folders[0];
+      return {
+        title: `${folder.count} image${folder.count === 1 ? "" : "s"}`,
+        detail: `in ${baseName(folder.path)}`,
+      };
+    }
+    if (inputs.folders.length === 0 && inputs.images.length === 1) {
+      return { title: baseName(inputs.images[0]), detail: "1 image" };
+    }
+    const names = [
+      ...inputs.folders.map((f) => `${baseName(f.path)} (${f.count})`),
+      ...inputs.images.map(baseName),
+    ];
+    const shown = names.slice(0, 3).join(", ");
+    return {
+      title: `${total} images`,
+      detail: names.length > 3 ? `${shown} and ${names.length - 3} more` : shown,
+    };
+  };
+
+  const percent = parseFloat(progress.percent) || 0;
+  const overall =
+    progress.total > 0
+      ? Math.min(100, ((progress.done + percent / 100) / progress.total) * 100)
+      : percent;
+
+  return (
+    <div className="flex flex-1 flex-col items-center overflow-y-auto bg-pd-surface3 px-6 py-12">
+      <div className="pd-kicker flex items-center gap-2">
+        <span className="h-[2px] w-[26px] bg-pd-teal" aria-hidden="true" />
+        Upscale
+      </div>
+      <h1 className="pd-display mt-3 text-center text-[2.6rem] font-black leading-tight tracking-[-0.025em]">
+        Upscale your{" "}
+        <span className="font-bold italic text-pd-teal-dark">images</span>
+      </h1>
+      <p className="mt-3 max-w-[520px] text-center text-sm font-normal leading-relaxed text-pd-muted">
+        Add single images or a whole folder. They&apos;re upscaled with AI and,
+        with Product ready on, sized and framed for product listings.
+      </p>
+
+      {/* DROP ZONE */}
+      <div
+        onDragEnter={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragOver={(e) => e.preventDefault()}
+        onDragLeave={(e) => {
+          e.preventDefault();
+          setDragging(false);
+        }}
+        onDrop={onDrop}
+        className={`mt-8 w-full max-w-[560px] rounded-[16px] border-[1.5px] border-dashed bg-white px-6 py-10 text-center transition-colors ${
+          dragging
+            ? "border-pd-teal bg-[rgba(1,198,163,0.04)]"
+            : "border-pd-line2"
+        }`}
+      >
+        {total === 0 ? (
+          <>
+            <ImageUpIcon
+              className="mx-auto h-7 w-7 text-pd-teal-dark"
+              strokeWidth={1.5}
+            />
+            <p className="mt-3 text-sm font-medium text-pd-ink">
+              Drop images or a folder here
+            </p>
+            <p className="mt-1 text-xs text-pd-muted">
+              or{" "}
+              <button
+                className="font-semibold text-pd-teal-dark hover:underline"
+                onClick={browseFiles}
+              >
+                browse files
+              </button>{" "}
+              ·{" "}
+              <button
+                className="font-semibold text-pd-teal-dark hover:underline"
+                onClick={chooseFolder}
+              >
+                choose folder
+              </button>
+            </p>
+            <p className="mt-3 text-[0.66rem] text-pd-muted2">
+              PNG, JPG and WebP
+            </p>
+          </>
+        ) : (
+          <div className="flex items-center gap-4 text-left">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] bg-[rgba(1,198,163,0.08)]">
+              {inputs.folders.length > 0 ? (
+                <FolderIcon className="h-5 w-5 text-pd-teal-dark" />
+              ) : (
+                <ImageUpIcon className="h-5 w-5 text-pd-teal-dark" />
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="pd-display truncate text-lg font-bold">
+                {selectionSummary().title}
+              </p>
+              <p className="truncate text-xs text-pd-muted">
+                {selectionSummary().detail}
+              </p>
+            </div>
+            {!running && (
+              <button
+                className="pd-btn-secondary"
+                onClick={() => setInputs(EMPTY_INPUTS)}
+              >
+                <XIcon className="h-3.5 w-3.5" /> Clear
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* OPTIONS */}
+      <div className="mt-4 flex max-w-[560px] flex-wrap justify-center gap-2">
+        <OptionChip
+          on={productReady}
+          label={
+            <>
+              {productReady && <CheckIcon className="h-3.5 w-3.5" />}
+              Product ready
+              {productReady && (
+                <span className="opacity-80">
+                  {minDimension > 0 && ` · ${minDimension}px`}
+                  {productFill > 0 && ` · ${productFill}%`}
+                </span>
+              )}
+            </>
+          }
+        >
+          <p className="pd-label mb-2">Product ready</p>
+          <p className="mb-3 leading-relaxed text-pd-muted">
+            Makes every image at least the minimum size, and on plain
+            backgrounds frames the product to fill the image.
+          </p>
+          <ChoiceRow
+            selected={productReady}
+            onClick={() => {
+              setMinDimension(minDimension > 0 ? minDimension : 500);
+              setProductFill(productFill > 0 ? productFill : 75);
+            }}
+          >
+            On · {minDimension > 0 ? minDimension : 500}px ·{" "}
+            {productFill > 0 ? productFill : 75}%
+          </ChoiceRow>
+          <ChoiceRow
+            selected={!productReady}
+            onClick={() => {
+              setMinDimension(0);
+              setProductFill(0);
+            }}
+          >
+            Off
+          </ChoiceRow>
+          <p className="mt-2 text-[0.66rem] text-pd-muted2">
+            Change the size and fill in Settings.
+          </p>
+        </OptionChip>
+
+        <OptionChip label={useCustomWidth ? "Custom width" : `${scale}x`}>
+          <p className="pd-label mb-2">Scale</p>
+          {["2", "3", "4"].map((value) => (
+            <ChoiceRow
+              key={value}
+              selected={!useCustomWidth && scale === value}
+              onClick={() => setScale(value)}
+            >
+              {value}x larger
+            </ChoiceRow>
+          ))}
+          {useCustomWidth && (
+            <p className="mt-2 text-[0.66rem] text-pd-amber">
+              A custom width is set in Settings and takes priority.
+            </p>
+          )}
+        </OptionChip>
+
+        <OptionChip label={format.toUpperCase()}>
+          <p className="pd-label mb-2">Save as</p>
+          {(["png", "jpg", "webp"] as const).map((value) => (
+            <ChoiceRow
+              key={value}
+              selected={format === value}
+              onClick={() => setFormat(value)}
+            >
+              {value.toUpperCase()}
+            </ChoiceRow>
+          ))}
+        </OptionChip>
+
+        <OptionChip
+          label={
+            <>
+              <FolderIcon className="h-3.5 w-3.5" />
+              {useChosenFolder && chosenFolder
+                ? baseName(chosenFolder)
+                : "Next to originals"}
+            </>
+          }
+        >
+          <p className="pd-label mb-2">Save to</p>
+          <ChoiceRow
+            selected={!(useChosenFolder && chosenFolder)}
+            onClick={() => setUseChosenFolder(false)}
+          >
+            Next to the originals
+          </ChoiceRow>
+          {chosenFolder && (
+            <ChoiceRow
+              selected={useChosenFolder}
+              onClick={() => setUseChosenFolder(true)}
+            >
+              <span className="block max-w-[180px] truncate">
+                {chosenFolder}
+              </span>
+            </ChoiceRow>
+          )}
+          <button
+            className="pd-btn-secondary mt-2 w-full"
+            onClick={chooseOutputFolder}
+          >
+            Choose a folder
+          </button>
+        </OptionChip>
+      </div>
+
+      {/* RUN / PROGRESS */}
+      <div className="mt-8 flex w-full max-w-[560px] flex-col items-center">
+        {!running ? (
+          <button
+            className="pd-btn-primary min-w-[240px]"
+            disabled={total === 0}
+            onClick={onRun}
+          >
+            {total === 0
+              ? "Add images to start"
+              : `Upscale ${total} image${total === 1 ? "" : "s"}`}
+          </button>
+        ) : (
+          <div className="pd-panel w-full p-5">
+            <div className="flex items-baseline justify-between gap-4">
+              <div className="min-w-0">
+                <p className="pd-kicker">Upscaling</p>
+                <p className="mt-1 truncate text-xs text-pd-muted">
+                  {progress.current}
+                </p>
+              </div>
+              <p className="pd-display shrink-0 text-2xl font-bold">
+                {progress.total > 0 ? (
+                  <>
+                    {progress.done}
+                    <span className="text-base font-semibold text-pd-muted2">
+                      {" "}
+                      / {progress.total}
+                    </span>
+                  </>
+                ) : (
+                  `${Math.round(percent)}%`
+                )}
+              </p>
+            </div>
+            <div className="mt-4 h-2 overflow-hidden rounded-full bg-pd-line">
+              <div
+                className="h-full rounded-full bg-pd-teal transition-[width] duration-500"
+                style={{ width: `${overall}%` }}
+              />
+            </div>
+            <div className="mt-4 flex justify-end">
+              <button className="pd-btn-secondary" onClick={onStop}>
+                Stop
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
