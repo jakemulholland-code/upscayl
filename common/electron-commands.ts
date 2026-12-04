@@ -36,6 +36,7 @@ const ELECTRON_COMMANDS = {
   PASTE_IMAGE: "Paste Image from clipboard",
   PASTE_IMAGE_SAVE_SUCCESS: "Clipboard Image saved successfully",
   PASTE_IMAGE_SAVE_ERROR: "Clipboard Image save failed",
+  CONVERT_IMAGE: "Convert or compress an image without upscaling",
   SET_THEME: "Set light, dark or system theme for the window",
 } as const;
 

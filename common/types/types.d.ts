@@ -22,6 +22,8 @@ export type ImageUpscaylPayload = {
   productFillPercent?: number;
   /** Keep within Google Merchant Center limits (64 MP, 16 MB). */
   merchantLimits?: boolean;
+  /** Largest allowed width or height in px (0 = off). */
+  maxLongestSide?: number;
 };
 
 export type DoubleUpscaylPayload = {
@@ -48,6 +50,8 @@ export type DoubleUpscaylPayload = {
   productFillPercent?: number;
   /** Keep within Google Merchant Center limits (64 MP, 16 MB). */
   merchantLimits?: boolean;
+  /** Largest allowed width or height in px (0 = off). */
+  maxLongestSide?: number;
 };
 
 export type BatchUpscaylPayload = {
@@ -71,6 +75,21 @@ export type BatchUpscaylPayload = {
   productFillPercent?: number;
   /** Keep within Google Merchant Center limits (64 MP, 16 MB). */
   merchantLimits?: boolean;
+  /** Largest allowed width or height in px (0 = off). */
+  maxLongestSide?: number;
+};
+
+/** Re-save one image without AI upscaling (convert / compress). */
+export type ConvertImagePayload = {
+  imagePath: string;
+  outputPath: string;
+  saveImageAs: ImageFormat;
+  compression: string;
+  overwrite: boolean;
+  minDimension?: number;
+  productFillPercent?: number;
+  merchantLimits?: boolean;
+  maxLongestSide?: number;
 };
 
 /** What the user dropped or picked, sorted into images and folders. */

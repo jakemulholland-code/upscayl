@@ -22,7 +22,8 @@ export function ResultsGallery({
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [showMessages, setShowMessages] = useState(false);
 
-  const { items, outputFolders, messages, stopped } = outcome;
+  const { items, outputFolders, messages, stopped, kind } = outcome;
+  const converted = kind === "convert";
   const ready = items.filter((i) => i.status === "ok").length;
   const attention = items.filter((i) => i.status !== "ok").length;
   const totalBytes = items.reduce((sum, i) => sum + (i.bytes ?? 0), 0);
@@ -57,7 +58,7 @@ export function ResultsGallery({
             Image
             {items.length === 1 ? "" : "s"}{" "}
             <span className="text-pd-teal-dark">
-              Upscaled
+              {converted ? "Converted" : "Upscaled"}
             </span>
           </h1>
         </div>
@@ -68,7 +69,7 @@ export function ResultsGallery({
             </button>
           )}
           <button className="pd-btn-primary" onClick={onDone}>
-            <PlusIcon className="h-3.5 w-3.5" /> Upscale more
+            <PlusIcon className="h-3.5 w-3.5" /> {converted ? "Convert more" : "Upscale more"}
           </button>
         </div>
       </div>

@@ -111,6 +111,18 @@ export const merchantLimitsAtom = atomWithStorage<boolean>(
   true,
 );
 
+/**
+ * Run the AI upscale. Off = just convert/compress/resize (no AI), used by
+ * the conversion and compression presets.
+ */
+export const upscaleEnabledAtom = atomWithStorage<boolean>("pdUpscale", true);
+
+/** Largest allowed output width or height in px. 0 = off. */
+export const maxLongestSideAtom = atomWithStorage<number>(
+  "pdMaxLongestSide",
+  0,
+);
+
 /** Light or dark mode. "system" follows the Windows/macOS setting. */
 export type ThemeMode = "system" | "light" | "dark";
 export const themeModeAtom = atomWithStorage<ThemeMode>(

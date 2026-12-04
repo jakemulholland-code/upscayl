@@ -7,6 +7,8 @@ import {
   ChevronDownIcon,
   FolderIcon,
   ImageUpIcon,
+  LayersIcon,
+  SlidersHorizontalIcon,
   XIcon,
 } from "lucide-react";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
@@ -19,8 +21,10 @@ import {
   saveImageAsAtom,
   savedOutputPathAtom,
   scaleAtom,
+  upscaleEnabledAtom,
   useCustomWidthAtom,
 } from "@/atoms/user-settings-atom";
+import { summarise, usePresets } from "./presets";
 import {
   Popover,
   PopoverContent,
@@ -40,10 +44,12 @@ export const countImages = (inputs: ResolvedInputs) =>
 function OptionChip({
   label,
   on,
+  wide,
   children,
 }: {
   label: React.ReactNode;
   on?: boolean;
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -54,7 +60,9 @@ function OptionChip({
           <ChevronDownIcon className="h-3 w-3 opacity-60" />
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-64 rounded-[20px] border-pd-line bg-pd-card p-3 text-xs text-pd-text shadow-[0_8px_24px_rgba(16,24,40,0.08)]">
+      <PopoverContent
+        className={`${wide ? "w-80" : "w-64"} rounded-[20px] border-pd-line bg-pd-card p-3 text-xs text-pd-text shadow-[0_8px_24px_rgba(16,24,40,0.08)]`}
+      >
         {children}
       </PopoverContent>
     </Popover>
@@ -90,7 +98,9 @@ export function StartScreen({
   onStop,
   running,
   progress,
+  onOpenSettings,
 }: {
+  onOpenSettings: () => void;
   inputs: ResolvedInputs;
   setInputs: (inputs: ResolvedInputs) => void;
   onRun: () => void;
@@ -105,6 +115,9 @@ export function StartScreen({
   const [productFill, setProductFill] = useAtom(productFillPercentAtom);
   const merchantLimits = useAtomValue(merchantLimitsAtom);
   const [scale, setScale] = useAtom(scaleAtom);
+  const [upscale, setUpscale] = useAtom(upscaleEnabledAtom);
+  const { presets, active, apply } = usePresets();
+  const verb = upscale ? "Upscale" : "Convert";
   const [useCustomWidth] = useAtom(useCustomWidthAtom);
   const [format, setFormat] = useAtom(saveImageAsAtom);
   const [useChosenFolder, setUseChosenFolder] = useAtom(
@@ -199,12 +212,13 @@ export function StartScreen({
         Product image upscaler
       </div>
       <h1 className="pd-display mt-4 text-center text-[3.4rem]">
-        Upscale Your{" "}
+        {verb} Your{" "}
         <span className="text-pd-red">Images</span>
       </h1>
       <p className="mt-3 max-w-[520px] text-center text-sm font-normal leading-relaxed text-pd-muted">
-        Add single images or a whole folder. They&apos;re upscaled with AI and,
-        with Product ready on, sized and framed for product listings.
+        {upscale
+          ? "Add single images or a whole folder. They're upscaled with AI and, with Product ready on, sized and framed for product listings."
+          : "Add single images or a whole folder. They're re-saved in the chosen format and quality, without AI upscaling."}
       </p>
 
       {/* DROP ZONE */}
@@ -284,7 +298,46 @@ export function StartScreen({
       </div>
 
       {/* OPTIONS */}
-      <div className="mt-4 flex max-w-[560px] flex-wrap justify-center gap-2">
+      <div className="mt-4 flex max-w-[620px] flex-wrap justify-center gap-2">
+        <OptionChip
+          wide
+          on={!!active}
+          label={
+            <>
+              <LayersIcon className="h-3.5 w-3.5" />
+              {active ? active.name : "Custom settings"}
+            </>
+          }
+        >
+          <p className="pd-label mb-2">Preset</p>
+          <div className="max-h-[320px] overflow-y-auto">
+            {presets.map((preset) => (
+              <ChoiceRow
+                key={preset.id}
+                selected={active?.id === preset.id}
+                onClick={() => apply(preset)}
+              >
+                <span className="block">{preset.name}</span>
+                <span className="block text-[0.66rem] font-normal text-pd-muted">
+                  {summarise(preset)}
+                </span>
+              </ChoiceRow>
+            ))}
+          </div>
+          {!active && (
+            <p className="mt-2 text-[0.66rem] text-pd-muted2">
+              Your current options don&apos;t match a preset. Save them as one
+              in Settings.
+            </p>
+          )}
+          <button
+            className="pd-btn-secondary mt-2 w-full"
+            onClick={onOpenSettings}
+          >
+            <SlidersHorizontalIcon className="h-3.5 w-3.5" /> Edit presets
+          </button>
+        </OptionChip>
+
         <OptionChip
           on={productReady}
           label={
@@ -331,18 +384,32 @@ export function StartScreen({
           </p>
         </OptionChip>
 
-        <OptionChip label={useCustomWidth ? "Custom width" : `${scale}x`}>
-          <p className="pd-label mb-2">Scale</p>
+        <OptionChip
+          label={
+            !upscale
+              ? "No upscaling"
+              : useCustomWidth
+                ? "Custom width"
+                : `${scale}x`
+          }
+        >
+          <p className="pd-label mb-2">Upscale</p>
           {["2", "3", "4"].map((value) => (
             <ChoiceRow
               key={value}
-              selected={!useCustomWidth && scale === value}
-              onClick={() => setScale(value)}
+              selected={upscale && !useCustomWidth && scale === value}
+              onClick={() => {
+                setUpscale(true);
+                setScale(value);
+              }}
             >
               {value}x larger
             </ChoiceRow>
           ))}
-          {useCustomWidth && (
+          <ChoiceRow selected={!upscale} onClick={() => setUpscale(false)}>
+            No upscaling (convert / compress only)
+          </ChoiceRow>
+          {upscale && useCustomWidth && (
             <p className="mt-2 text-[0.66rem] text-pd-amber">
               A custom width is set in Settings and takes priority.
             </p>
@@ -408,14 +475,14 @@ export function StartScreen({
           >
             {total === 0
               ? "Add images to start"
-              : `Upscale ${total} image${total === 1 ? "" : "s"}`}
+              : `${verb} ${total} image${total === 1 ? "" : "s"}`}
             {total > 0 && <ArrowRightIcon className="h-4 w-4" />}
           </button>
         ) : (
           <div className="pd-panel w-full p-5">
             <div className="flex items-baseline justify-between gap-4">
               <div className="min-w-0">
-                <p className="pd-kicker">Upscaling</p>
+                <p className="pd-kicker">{upscale ? "Upscaling" : "Converting"}</p>
                 <p className="mt-1 truncate text-xs text-pd-muted">
                   {progress.current}
                 </p>

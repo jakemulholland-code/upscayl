@@ -4,6 +4,7 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import {
   BatchUpscaylPayload,
+  ConvertImagePayload,
   ImageUpscaylPayload,
   ResolvedInputs,
   ResultItem,
@@ -13,6 +14,7 @@ import {
   copyMetadataAtom,
   customWidthAtom,
   gpuIdAtom,
+  maxLongestSideAtom,
   merchantLimitsAtom,
   minDimensionAtom,
   noImageProcessingAtom,
@@ -27,6 +29,7 @@ import {
   tileSizeAtom,
   ttaModeAtom,
   turnOffNotificationsAtom,
+  upscaleEnabledAtom,
   useCustomWidthAtom,
 } from "@/atoms/user-settings-atom";
 import { customModelIdsAtom } from "@/atoms/models-list-atom";
@@ -48,6 +51,8 @@ export type JobOutcome = {
   /** Messages that aren't tied to one image (errors, general warnings). */
   messages: string[];
   stopped: boolean;
+  /** "convert" when upscaling was off (convert / compress only). */
+  kind: "upscale" | "convert";
 };
 
 type Pending = (result: { output: string | null; error?: string }) => void;
@@ -94,6 +99,8 @@ export function useUpscaleJob() {
     minDimension: useAtomValue(minDimensionAtom),
     productFillPercent: useAtomValue(productFillPercentAtom),
     merchantLimits: useAtomValue(merchantLimitsAtom),
+    maxLongestSide: useAtomValue(maxLongestSideAtom),
+    upscale: useAtomValue(upscaleEnabledAtom),
     rememberOutputFolder: useAtomValue(rememberOutputFolderAtom),
     savedOutputPath: useAtomValue(savedOutputPathAtom),
     turnOffNotifications: useAtomValue(turnOffNotificationsAtom),
@@ -206,6 +213,7 @@ export function useUpscaleJob() {
     minDimension: settings.minDimension,
     productFillPercent: settings.productFillPercent,
     merchantLimits: settings.merchantLimits,
+    maxLongestSide: settings.maxLongestSide,
   });
 
   /** Where outputs go: the chosen folder, or next to the originals. */
@@ -272,6 +280,51 @@ export function useUpscaleJob() {
     return { items, outputFolders };
   };
 
+  /** No AI: re-save each image (format, quality, size rules) in turn. */
+  const runConvert = async (images: string[]) => {
+    const base = basePayload();
+    const pairs: { original: string; output: string }[] = [];
+    for (let i = 0; i < images.length; i++) {
+      if (stopRef.current) break;
+      const image = images[i];
+      setProgress({
+        done: i,
+        total: images.length,
+        percent: "",
+        current: fileName(image),
+      });
+      const result: { output: string | null; error?: string } =
+        await window.electron.invoke(ELECTRON_COMMANDS.CONVERT_IMAGE, {
+          imagePath: image,
+          outputPath: outputFor(getDirectoryFromPath(image)),
+          saveImageAs: base.saveImageAs,
+          compression: base.compression,
+          overwrite: settings.overwrite,
+          minDimension: base.minDimension,
+          productFillPercent: base.productFillPercent,
+          merchantLimits: base.merchantLimits,
+          maxLongestSide: base.maxLongestSide,
+        } as ConvertImagePayload);
+      if (result.error) {
+        messagesRef.current.push(`${fileName(image)}: ${result.error}`);
+      }
+      pairs.push({ original: image, output: result.output ?? "" });
+    }
+    setProgress((p) => ({ ...p, done: pairs.length }));
+    const items: ResultItem[] = await window.electron.invoke(
+      ELECTRON_COMMANDS.GET_RESULTS,
+      { kind: "images", pairs },
+    );
+    const outputFolders = Array.from(
+      new Set(
+        items
+          .filter((item) => item.output)
+          .map((item) => getDirectoryFromPath(item.output as string)),
+      ),
+    );
+    return { items, outputFolders };
+  };
+
   const runFolder = async (folder: string) => {
     modeRef.current = "folder";
     const base = basePayload();
@@ -319,7 +372,13 @@ export function useUpscaleJob() {
     );
     try {
       let outcome: { items: ResultItem[]; outputFolders: string[] };
-      if (inputs.folders.length === 1 && inputs.images.length === 0) {
+      const allImages = () => [
+        ...inputs.images,
+        ...inputs.folders.flatMap((folder) => folder.images),
+      ];
+      if (!settings.upscale) {
+        outcome = await runConvert(allImages());
+      } else if (inputs.folders.length === 1 && inputs.images.length === 0) {
         outcome = await runFolder(inputs.folders[0].path);
       } else {
         // Several folders, or a mix: expand folders into their images.
@@ -336,7 +395,12 @@ export function useUpscaleJob() {
           ? `Stopped. ${ready} image${ready === 1 ? "" : "s"} finished.`
           : `${ready} image${ready === 1 ? " is" : "s are"} ready.`,
       );
-      return { ...outcome, messages: [...messagesRef.current], stopped };
+      return {
+        ...outcome,
+        messages: [...messagesRef.current],
+        stopped,
+        kind: settings.upscale ? "upscale" : "convert",
+      };
     } finally {
       modeRef.current = null;
       setRunning(false);

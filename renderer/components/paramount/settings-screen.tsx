@@ -33,6 +33,8 @@ import { ParamountLogo } from "./paramount-logo";
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { ThemeMode } from "@/atoms/user-settings-atom";
 import { useTheme } from "./use-theme";
+import { PresetManager } from "./preset-manager";
+import { upscaleEnabledAtom } from "@/atoms/user-settings-atom";
 
 const FORK_URL = "https://github.com/jakemulholland-code/upscayl";
 
@@ -65,6 +67,28 @@ const THEME_OPTIONS: { value: ThemeMode; label: string; Icon: typeof SunIcon }[]
   { value: "light", label: "Light", Icon: SunIcon },
   { value: "dark", label: "Dark", Icon: MoonIcon },
 ];
+
+function UpscaleToggle() {
+  const [upscale, setUpscale] = useAtom(upscaleEnabledAtom);
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-sm font-medium uppercase">AI upscaling</p>
+      <p className="text-xs text-base-content/80">
+        Turn off to only convert, compress or resize images (no AI, much
+        faster). Scale and model are ignored while it&apos;s off.
+      </p>
+      <div className="mt-1 flex items-center gap-2">
+        <input
+          type="checkbox"
+          className="toggle"
+          checked={upscale}
+          onChange={() => setUpscale(!upscale)}
+        />
+        <span className="text-xs">{upscale ? "On" : "Off"}</span>
+      </div>
+    </div>
+  );
+}
 
 function AppearanceChoice() {
   const { mode, setMode } = useTheme();
@@ -113,8 +137,15 @@ export function SettingsScreen({ version }: { version: string }) {
         </div>
 
         <Panel
+          name="Presets"
+          description="Saved combinations of the options below. Pick one on the start screen, or here. Changing an option by hand shows as Custom until you save it."
+        >
+          <PresetManager />
+        </Panel>
+
+        <Panel
           name="Product ready"
-          description="Minimum size and product framing, used when Product ready is on, plus Google Merchant Center limits."
+          description="Size limits and product framing. Minimum size and fill are used when Product ready is on."
         >
           <InputProductFraming />
         </Panel>
@@ -124,6 +155,7 @@ export function SettingsScreen({ version }: { version: string }) {
         </Panel>
 
         <Panel name="Output">
+          <UpscaleToggle />
           <SelectImageFormat
             batchMode={false}
             saveImageAs={saveImageAs}

@@ -21,6 +21,8 @@ export type ProductFramingOptions = {
    * (64 megapixels and 16 MB), shrinking them if needed.
    */
   merchantLimits?: boolean;
+  /** Largest allowed width or height in px (0 or undefined = off). */
+  maxLongestSide?: number;
 };
 
 /** Google Merchant Center: images can be at most 64 MP and 16 MB. */
@@ -63,7 +65,8 @@ const BACKGROUND_THRESHOLD = 24;
 export const isProductFramingEnabled = (opts: ProductFramingOptions) =>
   (opts.minDimension ?? 0) > 0 ||
   (opts.productFillPercent ?? 0) > 0 ||
-  opts.merchantLimits === true;
+  opts.merchantLimits === true ||
+  (opts.maxLongestSide ?? 0) > 0;
 
 type RGBA = { r: number; g: number; b: number; alpha: number };
 
@@ -182,6 +185,11 @@ const fitFileSize = async (
 export const applyProductFraming = async (
   file: string,
   opts: ProductFramingOptions,
+  /**
+   * Image data to process instead of reading `file`; the result is always
+   * written to `file` (used when converting without upscaling).
+   */
+  source?: Buffer,
 ): Promise<ProductFramingResult> => {
   const minDimension = Math.max(0, Math.round(Number(opts.minDimension) || 0));
   const fill = Math.min(100, Math.max(0, Number(opts.productFillPercent) || 0));
@@ -189,12 +197,12 @@ export const applyProductFraming = async (
   const ext = path.extname(file).slice(1).toLowerCase();
   const warnings: string[] = [];
 
-  const original = await fs.promises.readFile(file);
+  const original = source ?? (await fs.promises.readFile(file));
   const meta = await sharp(original).metadata();
   let width = meta.width ?? 0;
   let height = meta.height ?? 0;
   let pipeline: Buffer = original;
-  let changed = false;
+  let changed = source !== undefined;
   let productFill: number | null = null;
 
   if (fill > 0 && width > 1 && height > 1) {
@@ -255,7 +263,7 @@ export const applyProductFraming = async (
       .resize(newWidth, newHeight, { fit: "fill", kernel: "lanczos3" })
       .toBuffer();
     warnings.push(
-      `${path.basename(file)}: was ${width}x${height} after upscaling, enlarged to ${newWidth}x${newHeight} to reach the ${minDimension}px minimum. Use a higher scale for sharper results.`,
+      `${path.basename(file)}: was ${width}x${height}, enlarged to ${newWidth}x${newHeight} to reach the ${minDimension}px minimum. Upscaling (or a higher scale) gives sharper results.`,
     );
     width = newWidth;
     height = newHeight;
@@ -264,6 +272,29 @@ export const applyProductFraming = async (
 
   const info: string[] = [];
   const limits = opts.merchantLimits === true;
+
+  // Maximum size: shrink so the longest side fits, but never below the
+  // minimum size on the shorter side.
+  const maxSide = Math.max(0, Math.round(Number(opts.maxLongestSide) || 0));
+  if (maxSide > 0 && Math.max(width, height) > maxSide) {
+    let factor = maxSide / Math.max(width, height);
+    if (minDimension > 0) {
+      factor = Math.max(factor, minDimension / Math.min(width, height));
+    }
+    if (factor < 1) {
+      const newWidth = Math.max(1, Math.round(width * factor));
+      const newHeight = Math.max(1, Math.round(height * factor));
+      pipeline = await sharp(pipeline)
+        .resize(newWidth, newHeight, { fit: "fill", kernel: "lanczos3" })
+        .toBuffer();
+      info.push(
+        `${path.basename(file)}: reduced from ${width}x${height} to ${newWidth}x${newHeight} to fit the ${maxSide}px maximum${Math.max(newWidth, newHeight) > maxSide ? ` as far as the ${minDimension}px minimum allows` : ""}.`,
+      );
+      width = newWidth;
+      height = newHeight;
+      changed = true;
+    }
+  }
 
   // Merchant Center: at most 64 megapixels.
   if (limits && width * height > MERCHANT_MAX_PIXELS) {

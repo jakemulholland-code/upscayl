@@ -20,6 +20,7 @@ import autoUpdate from "./commands/auto-update";
 import { FEATURE_FLAGS } from "../common/feature-flags";
 import settings from "electron-settings";
 import pasteImage from "./commands/paste-image";
+import convertImage from "./commands/convert-image";
 import path from "path";
 import {
   getResults,
@@ -129,6 +130,8 @@ ipcMain.on(ELECTRON_COMMANDS.FOLDER_UPSCAYL, batchUpscayl);
 ipcMain.on(ELECTRON_COMMANDS.DOUBLE_UPSCAYL, doubleUpscayl);
 
 ipcMain.on(ELECTRON_COMMANDS.PASTE_IMAGE, pasteImage);
+
+ipcMain.handle(ELECTRON_COMMANDS.CONVERT_IMAGE, convertImage);
 
 ipcMain.on(ELECTRON_COMMANDS.SET_THEME, (_event, mode: unknown) =>
   applyThemeMode(mode),

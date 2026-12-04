@@ -1,4 +1,5 @@
 import {
+  maxLongestSideAtom,
   merchantLimitsAtom,
   minDimensionAtom,
   productFillPercentAtom,
@@ -17,6 +18,7 @@ export function InputProductFraming() {
   const [minDimension, setMinDimension] = useAtom(minDimensionAtom);
   const [productFill, setProductFill] = useAtom(productFillPercentAtom);
   const [merchantLimits, setMerchantLimits] = useAtom(merchantLimitsAtom);
+  const [maxSide, setMaxSide] = useAtom(maxLongestSideAtom);
   const t = useAtomValue(translationAtom);
 
   return (
@@ -47,6 +49,38 @@ export function InputProductFraming() {
             onChange={(e) => {
               const value = parseInt(e.currentTarget.value);
               setMinDimension(Number.isFinite(value) && value > 0 ? value : 0);
+            }}
+            step="1"
+            min="1"
+            className={inputClass}
+          />
+          <span className="text-xs">px</span>
+        </div>
+      </div>
+
+      {/* MAXIMUM SIZE */}
+      <div>
+        <div className="flex flex-col gap-1">
+          <p className="text-sm font-medium uppercase">Maximum size</p>
+          <p className="text-xs text-base-content/80">
+            Shrinks any output whose longest side is bigger than this (never
+            below the minimum size). Applies to every run.
+          </p>
+        </div>
+        <div className="mt-2 flex items-center gap-2">
+          <input
+            type="checkbox"
+            className="toggle"
+            checked={maxSide > 0}
+            onChange={() => setMaxSide(maxSide > 0 ? 0 : 2000)}
+          />
+          <input
+            type="number"
+            value={maxSide > 0 ? maxSide : ""}
+            disabled={maxSide <= 0}
+            onChange={(e) => {
+              const value = parseInt(e.currentTarget.value);
+              setMaxSide(Number.isFinite(value) && value > 0 ? value : 0);
             }}
             step="1"
             min="1"

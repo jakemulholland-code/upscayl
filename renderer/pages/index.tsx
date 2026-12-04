@@ -80,6 +80,7 @@ const Home = () => {
           setInputs={setInputs}
           onRun={onRun}
           onStop={stop}
+          onOpenSettings={() => setShowSettings(true)}
           running={running}
           progress={progress}
         />
