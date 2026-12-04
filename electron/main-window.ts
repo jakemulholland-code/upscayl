@@ -1,4 +1,5 @@
-import { app, BrowserWindow, shell } from "electron";
+import { app, BrowserWindow, nativeTheme, shell } from "electron";
+import settings from "electron-settings";
 import { getPlatform } from "./utils/get-device-specs";
 import { join } from "path";
 import { ELECTRON_COMMANDS } from "../common/electron-commands";
@@ -9,7 +10,42 @@ import { autoUpdater } from "electron-updater";
 
 let mainWindow: BrowserWindow | undefined;
 
+type ThemeMode = "system" | "light" | "dark";
+const THEME_SETTING = "pdThemeMode";
+// Page backgrounds for each mode, so the window doesn't flash white
+// before a dark page has loaded.
+const WINDOW_BACKGROUND = { light: "#ffffff", dark: "#070b1f" };
+
+const windowBackground = () =>
+  nativeTheme.shouldUseDarkColors
+    ? WINDOW_BACKGROUND.dark
+    : WINDOW_BACKGROUND.light;
+
+/**
+ * Sets light, dark or system mode for the native window (title bar,
+ * background) and remembers it for the next launch.
+ */
+const applyThemeMode = (mode: unknown) => {
+  if (mode !== "system" && mode !== "light" && mode !== "dark") return;
+  nativeTheme.themeSource = mode;
+  mainWindow?.setBackgroundColor(windowBackground());
+  try {
+    settings.setSync(THEME_SETTING, mode);
+  } catch {
+    // Not remembering it only means a brief flash on the next launch.
+  }
+};
+
 const createMainWindow = () => {
+  try {
+    const saved = settings.getSync(THEME_SETTING) as ThemeMode | undefined;
+    if (saved === "system" || saved === "light" || saved === "dark") {
+      nativeTheme.themeSource = saved;
+    }
+  } catch {
+    // No saved theme yet: follow the system.
+  }
+
   console.log("📂 DIRNAME", __dirname);
   console.log("🚃 App Path: ", app.getAppPath());
 
@@ -20,7 +56,7 @@ const createMainWindow = () => {
     minHeight: 500,
     minWidth: 600,
     show: false,
-    backgroundColor: "#ffffff",
+    backgroundColor: windowBackground(),
     webPreferences: {
       nodeIntegration: true,
       nodeIntegrationInWorker: true,
@@ -65,4 +101,4 @@ const getMainWindow = () => {
   return mainWindow;
 };
 
-export { createMainWindow, getMainWindow };
+export { applyThemeMode, createMainWindow, getMainWindow };

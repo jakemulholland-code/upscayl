@@ -30,6 +30,9 @@ import SystemInfo from "../sidebar/settings-tab/system-info";
 import { ResetSettingsButton } from "../sidebar/settings-tab/reset-settings-button";
 import { ImageFormat } from "@/lib/valid-formats";
 import { ParamountLogo } from "./paramount-logo";
+import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
+import { ThemeMode } from "@/atoms/user-settings-atom";
+import { useTheme } from "./use-theme";
 
 const FORK_URL = "https://github.com/jakemulholland-code/upscayl";
 
@@ -54,6 +57,30 @@ function Panel({
       </header>
       <div className="flex flex-col gap-6 px-7 py-6">{children}</div>
     </section>
+  );
+}
+
+const THEME_OPTIONS: { value: ThemeMode; label: string; Icon: typeof SunIcon }[] = [
+  { value: "system", label: "System", Icon: MonitorIcon },
+  { value: "light", label: "Light", Icon: SunIcon },
+  { value: "dark", label: "Dark", Icon: MoonIcon },
+];
+
+function AppearanceChoice() {
+  const { mode, setMode } = useTheme();
+  return (
+    <div className="flex flex-wrap gap-2">
+      {THEME_OPTIONS.map(({ value, label, Icon }) => (
+        <button
+          key={value}
+          className={`pd-chip ${mode === value ? "pd-chip-on" : ""}`}
+          onClick={() => setMode(value)}
+          aria-pressed={mode === value}
+        >
+          <Icon className="h-3.5 w-3.5" /> {label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -138,6 +165,13 @@ export function SettingsScreen({ version }: { version: string }) {
             customModelsPath={customModelsPath}
             setCustomModelsPath={setCustomModelsPath}
           />
+        </Panel>
+
+        <Panel
+          name="Appearance"
+          description="Light or dark mode. System follows your Windows setting."
+        >
+          <AppearanceChoice />
         </Panel>
 
         <Panel name="Language">

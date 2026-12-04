@@ -49,7 +49,7 @@ export function ResultsGallery({
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-pd-surface3">
       {/* HEADER */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-pd-line bg-white px-8 py-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-pd-line bg-pd-card px-8 py-6">
         <div>
           <p className="pd-kicker">{stopped ? "Stopped" : "Results"}</p>
           <h1 className="pd-display mt-2 text-[2.4rem]">
@@ -116,7 +116,7 @@ export function ResultsGallery({
         {messages.length > 0 && (
           <div className="mb-5 rounded-[20px] border border-[rgba(232,168,40,0.4)] bg-[rgba(232,168,40,0.07)] px-4 py-3 text-xs">
             <button
-              className="flex w-full items-center gap-2 text-left font-medium text-[#8a5f0a]"
+              className="flex w-full items-center gap-2 text-left font-medium text-pd-warn"
               onClick={() => setShowMessages((v) => !v)}
             >
               <AlertTriangleIcon className="h-3.5 w-3.5" />
@@ -184,7 +184,7 @@ function Stat({
     <div className="flex items-baseline gap-2">
       <span
         className={`pd-display text-3xl ${
-          tone === "amber" ? "!text-[#b57f12]" : ""
+          tone === "amber" ? "!text-pd-warn" : ""
         }`}
       >
         {value}
@@ -210,7 +210,7 @@ function ResultCard({
   return (
     <button
       onClick={onOpen}
-      className={`group flex flex-col overflow-hidden rounded-[20px] border bg-white text-left transition-colors ${border}`}
+      className={`group flex flex-col overflow-hidden rounded-[20px] border bg-pd-card text-left transition-colors ${border}`}
       
     >
       <div className="checker flex aspect-square w-full items-center justify-center overflow-hidden bg-pd-surface2">
@@ -245,7 +245,7 @@ function ResultCard({
         {item.status !== "ok" && (
           <p
             className={`mt-1 line-clamp-2 font-medium ${
-              item.status === "failed" ? "text-pd-red" : "text-[#b57f12]"
+              item.status === "failed" ? "text-pd-red" : "text-pd-warn"
             }`}
             title={item.notes.join("\n")}
           >

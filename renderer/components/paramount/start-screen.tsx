@@ -54,7 +54,7 @@ function OptionChip({
           <ChevronDownIcon className="h-3 w-3 opacity-60" />
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-64 rounded-[20px] border-pd-line bg-white p-3 text-xs text-pd-text shadow-[0_8px_24px_rgba(16,24,40,0.08)]">
+      <PopoverContent className="w-64 rounded-[20px] border-pd-line bg-pd-card p-3 text-xs text-pd-text shadow-[0_8px_24px_rgba(16,24,40,0.08)]">
         {children}
       </PopoverContent>
     </Popover>
@@ -219,7 +219,7 @@ export function StartScreen({
           setDragging(false);
         }}
         onDrop={onDrop}
-        className={`mt-8 w-full max-w-[560px] rounded-[30px] border-[1.5px] border-dashed bg-white px-6 py-10 text-center transition-colors ${
+        className={`mt-8 w-full max-w-[560px] rounded-[30px] border-[1.5px] border-dashed bg-pd-card px-6 py-10 text-center transition-colors ${
           dragging
             ? "border-pd-navy bg-pd-blue"
             : "border-pd-line2"

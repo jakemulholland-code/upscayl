@@ -47,7 +47,7 @@ export function ResultViewer({
       onClick={onClose}
     >
       <div
-        className="mx-auto flex w-full max-w-[1400px] overflow-hidden rounded-[30px] bg-white"
+        className="mx-auto flex w-full max-w-[1400px] overflow-hidden rounded-[30px] bg-pd-card"
         onClick={(e) => e.stopPropagation()}
       >
         {/* COMPARE */}
@@ -80,18 +80,18 @@ export function ResultViewer({
               draggable={false}
             />
           )}
-          <span className="pd-label absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1">
+          <span className="pd-label absolute left-4 top-4 rounded-full bg-pd-card/90 px-2.5 py-1">
             Original
           </span>
           {item.output && (
-            <span className="pd-label absolute right-4 top-4 rounded-full bg-white/90 px-2.5 py-1">
+            <span className="pd-label absolute right-4 top-4 rounded-full bg-pd-card/90 px-2.5 py-1">
               Upscaled
             </span>
           )}
           {hasPrev && (
             <button
               aria-label="Previous image"
-              className="absolute left-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-pd-line bg-white hover:border-pd-navy"
+              className="absolute left-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-pd-line bg-pd-card text-pd-ink hover:border-pd-navy"
               onClick={() => setIndex(index - 1)}
             >
               <ChevronLeftIcon className="h-4 w-4" />
@@ -100,7 +100,7 @@ export function ResultViewer({
           {hasNext && (
             <button
               aria-label="Next image"
-              className="absolute right-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-pd-line bg-white hover:border-pd-navy"
+              className="absolute right-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-pd-line bg-pd-card text-pd-ink hover:border-pd-navy"
               onClick={() => setIndex(index + 1)}
             >
               <ChevronRightIcon className="h-4 w-4" />
@@ -154,7 +154,7 @@ export function ResultViewer({
                   item.status === "failed"
                     ? "bg-[rgba(218,26,80,0.06)] text-pd-red"
                     : item.status === "warning"
-                      ? "bg-[rgba(232,168,40,0.08)] text-[#8a5f0a]"
+                      ? "bg-[rgba(232,168,40,0.08)] text-pd-warn"
                       : "bg-pd-blue text-pd-navy"
                 }`}
               >

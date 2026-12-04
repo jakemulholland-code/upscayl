@@ -57,14 +57,14 @@ const Home = () => {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-white">
+      <div className="flex h-screen w-screen items-center justify-center bg-pd-card">
         <ParamountMark className="h-16 w-auto animate-pulse" />
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-white font-sans">
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-pd-card font-sans">
       <TopBar
         version={version}
         inSettings={showSettings}

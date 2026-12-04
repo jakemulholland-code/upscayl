@@ -111,6 +111,13 @@ export const merchantLimitsAtom = atomWithStorage<boolean>(
   true,
 );
 
+/** Light or dark mode. "system" follows the Windows/macOS setting. */
+export type ThemeMode = "system" | "light" | "dark";
+export const themeModeAtom = atomWithStorage<ThemeMode>(
+  "pdThemeMode",
+  "system",
+);
+
 // CLIENT SIDE ONLY
 export const showSidebarAtom = atomWithStorage("showSidebar", true);
 

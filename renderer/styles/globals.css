@@ -330,48 +330,104 @@
 
 /* ===================================================================
    PARAMOUNT DIGITAL THEME
-   Light / editorial: white surfaces, hairline borders, Fraunces
-   headings, teal accents used sparingly.
+   Matches paramountdigital.co.uk. Colours are CSS variables (RGB
+   channels) so Tailwind's pd-* classes follow light and dark mode.
+   data-theme is "paramount" (light) or "paramount-dark".
    =================================================================== */
 
-[data-theme="paramount"] body,
+:root,
 [data-theme="paramount"] {
-  background: #ffffff;
-  color: #2a2a2a;
+  color-scheme: light;
+  --pd-ink: 0 0 0;
+  --pd-text: 26 26 26;
+  --pd-muted: 106 106 106;
+  --pd-muted2: 163 163 163;
+  --pd-line: 239 239 239;
+  --pd-line2: 222 222 222;
+  --pd-card: 255 255 255;
+  --pd-surface2: 246 247 248;
+  --pd-surface3: 249 249 249;
+  /* Primary buttons and selected states. */
+  --pd-navy: 12 19 50;
+  --pd-navy-light: 33 39 65;
+  --pd-on-navy: 255 255 255;
+  /* Icon tiles, selected rows, drag-over. */
+  --pd-blue: 233 237 253;
+  --pd-link: 10 87 170;
+  --pd-teal: 1 198 163;
+  --pd-teal-dark: 0 132 117;
+  --pd-amber: 232 168 40;
+  --pd-red: 218 26 80;
+  --pd-warn: 138 95 10;
+  --pd-checker-a: #fbfbfc;
+  --pd-checker-b: #f1f1f2;
+}
+
+/* Dark mode: built on the brand navy, with the light blue taking over
+   as the "primary" fill so buttons and selected pills stay readable. */
+[data-theme="paramount-dark"] {
+  color-scheme: dark;
+  --pd-ink: 255 255 255;
+  --pd-text: 226 229 240;
+  --pd-muted: 160 166 196;
+  --pd-muted2: 112 120 156;
+  --pd-line: 34 42 82;
+  --pd-line2: 50 59 105;
+  --pd-card: 13 19 48;
+  --pd-surface2: 20 27 60;
+  --pd-surface3: 7 11 31;
+  --pd-navy: 233 237 253;
+  --pd-navy-light: 200 208 245;
+  --pd-on-navy: 12 19 50;
+  --pd-blue: 30 39 86;
+  --pd-link: 127 176 255;
+  --pd-teal: 1 198 163;
+  --pd-teal-dark: 46 211 181;
+  --pd-amber: 232 168 40;
+  --pd-red: 240 74 120;
+  --pd-warn: 242 196 107;
+  --pd-checker-a: #161d40;
+  --pd-checker-b: #1d2550;
+}
+
+[data-theme^="paramount"] body,
+[data-theme^="paramount"] {
+  background: rgb(var(--pd-card));
+  color: rgb(var(--pd-text));
   font-weight: 300;
 }
 
-[data-theme="paramount"] .btn {
+[data-theme^="paramount"] .btn {
   @apply rounded-full font-medium normal-case;
 }
-[data-theme="paramount"] .btn-primary {
-  @apply border-pd-navy bg-pd-navy text-white hover:border-pd-red hover:bg-pd-red hover:text-white;
+[data-theme^="paramount"] .btn-primary {
+  @apply border-pd-navy bg-pd-navy text-pd-on-navy hover:border-pd-red hover:bg-pd-red hover:text-white;
 }
-[data-theme="paramount"] .btn-secondary,
-[data-theme="paramount"] .btn-outline {
-  @apply border-pd-line2 bg-white text-pd-text hover:border-pd-navy hover:bg-white;
+[data-theme^="paramount"] .btn-secondary,
+[data-theme^="paramount"] .btn-outline {
+  @apply border-pd-line2 bg-pd-card text-pd-text hover:border-pd-navy hover:bg-pd-card;
 }
-[data-theme="paramount"] .btn-accent {
-  @apply border-pd-navy bg-white text-pd-navy hover:bg-white;
+[data-theme^="paramount"] .btn-accent {
+  @apply border-pd-navy bg-pd-card text-pd-navy hover:bg-pd-card;
 }
-[data-theme="paramount"] .input,
-[data-theme="paramount"] .select,
-[data-theme="paramount"] .textarea {
-  @apply rounded-[12px] border border-pd-line2 bg-white text-sm font-normal text-pd-text focus:border-pd-teal focus:bg-white focus:outline-none;
+[data-theme^="paramount"] .input,
+[data-theme^="paramount"] .select,
+[data-theme^="paramount"] .textarea {
+  @apply rounded-[12px] border border-pd-line2 bg-pd-card text-sm font-normal text-pd-text focus:border-pd-teal focus:bg-pd-card focus:outline-none;
 }
-[data-theme="paramount"] .toggle {
-  --tglbg: #ffffff;
+[data-theme^="paramount"] .toggle {
+  --tglbg: rgb(var(--pd-card));
   @apply border-pd-line2 bg-pd-line2 checked:border-pd-teal-dark checked:bg-pd-teal-dark;
 }
-[data-theme="paramount"] .checkbox {
+[data-theme^="paramount"] .checkbox {
   @apply rounded border-pd-line2 checked:border-pd-teal-dark;
-  --chkbg: #008475;
-  --chkfg: #ffffff;
+  --chkbg: rgb(var(--pd-teal-dark));
+  --chkfg: rgb(var(--pd-card));
 }
-[data-theme="paramount"] .range {
-  --range-shdw: #008475;
+[data-theme^="paramount"] .range {
+  --range-shdw: rgb(var(--pd-teal-dark));
 }
-[data-theme="paramount"] .badge {
+[data-theme^="paramount"] .badge {
   @apply border-pd-line bg-pd-surface2 text-[0.6rem] font-semibold uppercase text-pd-muted;
 }
 
@@ -390,20 +446,20 @@
     @apply text-[0.66rem] font-medium uppercase tracking-[0.1em] text-pd-muted;
   }
   .pd-panel {
-    @apply rounded-[24px] border border-pd-line bg-white;
+    @apply rounded-[24px] border border-pd-line bg-pd-card;
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
   }
   .pd-chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-pd-line2 bg-white px-4 py-2 text-[0.82rem] font-medium text-pd-ink transition-colors hover:border-pd-navy;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-pd-line2 bg-pd-card px-4 py-2 text-[0.82rem] font-medium text-pd-ink transition-colors hover:border-pd-navy;
   }
   .pd-chip-on {
-    @apply border-pd-navy bg-pd-navy text-white hover:border-pd-navy;
+    @apply border-pd-navy bg-pd-navy text-pd-on-navy hover:border-pd-navy;
   }
   .pd-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-pd-navy px-[22px] py-[14px] text-[0.94rem] font-bold text-white transition-colors hover:bg-pd-red disabled:cursor-not-allowed disabled:bg-pd-navy disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-pd-navy px-[22px] py-[14px] text-[0.94rem] font-bold text-pd-on-navy transition-colors hover:bg-pd-red hover:text-white disabled:cursor-not-allowed disabled:bg-pd-navy disabled:text-pd-on-navy disabled:opacity-40;
   }
   .pd-btn-secondary {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-pd-line2 bg-white px-4 py-2 text-[0.84rem] font-medium text-pd-ink transition-colors hover:border-pd-navy;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-pd-line2 bg-pd-card px-4 py-2 text-[0.84rem] font-medium text-pd-ink transition-colors hover:border-pd-navy;
   }
   .pd-dot {
     @apply inline-block h-2 w-2 rounded-full bg-pd-teal;
@@ -421,21 +477,21 @@
   }
 }
 
-[data-theme="paramount"] ::-webkit-scrollbar-track {
+[data-theme^="paramount"] ::-webkit-scrollbar-track {
   background: transparent;
 }
-[data-theme="paramount"] ::-webkit-scrollbar-thumb {
-  background: #dedede;
-  border: 3px solid #ffffff;
+[data-theme^="paramount"] ::-webkit-scrollbar-thumb {
+  background: rgb(var(--pd-line2));
+  border: 3px solid rgb(var(--pd-card));
 }
 
 /* Faint checkerboard behind previews so transparent PNGs read as such. */
 .checker {
-  background-color: #fbfbfc;
-  background-image: linear-gradient(45deg, #f1f1f2 25%, transparent 25%),
-    linear-gradient(-45deg, #f1f1f2 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #f1f1f2 75%),
-    linear-gradient(-45deg, transparent 75%, #f1f1f2 75%);
+  background-color: var(--pd-checker-a, #fbfbfc);
+  background-image: linear-gradient(45deg, var(--pd-checker-b, #f1f1f2) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--pd-checker-b, #f1f1f2) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--pd-checker-b, #f1f1f2) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--pd-checker-b, #f1f1f2) 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 }
