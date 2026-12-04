@@ -44,15 +44,15 @@ function Panel({
 }) {
   return (
     <section className="pd-panel overflow-hidden">
-      <header className="border-b border-pd-line px-6 py-4">
-        <p className="text-[0.62rem] font-bold uppercase tracking-[0.13em] text-pd-teal-dark">
+      <header className="border-b border-pd-line px-7 py-5">
+        <p className="pd-display text-[1.3rem]">
           {name}
         </p>
         {description && (
           <p className="mt-1 text-xs text-pd-muted">{description}</p>
         )}
       </header>
-      <div className="flex flex-col gap-6 px-6 py-5">{children}</div>
+      <div className="flex flex-col gap-6 px-7 py-6">{children}</div>
     </section>
   );
 }
@@ -73,12 +73,11 @@ export function SettingsScreen({ version }: { version: string }) {
       <div className="mx-auto flex max-w-[860px] flex-col gap-6 px-6 py-10">
         <div>
           <div className="pd-kicker flex items-center gap-2">
-            <span className="h-[2px] w-[26px] bg-pd-teal" aria-hidden="true" />
             Settings
           </div>
-          <h1 className="pd-display mt-2 text-[2.2rem] font-black tracking-[-0.025em]">
-            Fine-tune your{" "}
-            <span className="font-bold italic text-pd-teal-dark">output</span>
+          <h1 className="pd-display mt-3 text-[2.8rem]">
+            Fine-Tune Your{" "}
+            <span className="text-pd-teal-dark">Output</span>
           </h1>
           <p className="mt-2 max-w-[620px] text-sm font-normal text-pd-muted">
             Everything here is remembered between sessions. The options on
@@ -168,7 +167,7 @@ export function SettingsScreen({ version }: { version: string }) {
           <p className="max-w-[420px] text-right leading-relaxed">
             Based on{" "}
             <a
-              className="font-medium text-pd-teal-dark hover:underline"
+              className="font-bold text-pd-link hover:underline"
               href="https://github.com/upscayl/upscayl"
               target="_blank"
               rel="noopener"
@@ -177,7 +176,7 @@ export function SettingsScreen({ version }: { version: string }) {
             </a>
             , licensed under AGPL-3.0.{" "}
             <a
-              className="font-medium text-pd-teal-dark hover:underline"
+              className="font-bold text-pd-link hover:underline"
               href={FORK_URL}
               target="_blank"
               rel="noopener"

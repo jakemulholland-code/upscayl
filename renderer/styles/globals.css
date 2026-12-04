@@ -1,3 +1,26 @@
+/* Satoshi by Indian Type Foundry (Fontshare, ITF Free Font License) */
+@font-face {
+  font-family: "Satoshi";
+  src: url("./fonts/Satoshi-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Satoshi";
+  src: url("./fonts/Satoshi-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Satoshi";
+  src: url("./fonts/Satoshi-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @font-face {
   font-family: "Poppins";
   src: url("../fonts/poppins/Poppins-Regular.ttf");
@@ -42,7 +65,7 @@
 @layer base {
   * {
     @apply select-none border-border;
-    font-family: "Sora", sans-serif;
+    font-family: "Satoshi", sans-serif;
   }
   body {
     @apply bg-background text-foreground;
@@ -319,22 +342,22 @@
 }
 
 [data-theme="paramount"] .btn {
-  @apply h-9 !min-h-min px-4 py-2 text-xs font-semibold normal-case tracking-wide shadow-none;
+  @apply rounded-full font-medium normal-case;
 }
 [data-theme="paramount"] .btn-primary {
-  @apply border-pd-teal-dark bg-pd-teal-dark text-white hover:border-pd-teal hover:bg-pd-teal hover:text-pd-ink;
+  @apply border-pd-navy bg-pd-navy text-white hover:border-pd-red hover:bg-pd-red hover:text-white;
 }
 [data-theme="paramount"] .btn-secondary,
 [data-theme="paramount"] .btn-outline {
-  @apply border-pd-line2 bg-white text-pd-text hover:border-pd-teal hover:bg-white;
+  @apply border-pd-line2 bg-white text-pd-text hover:border-pd-navy hover:bg-white;
 }
 [data-theme="paramount"] .btn-accent {
-  @apply border-pd-teal bg-white text-pd-teal-dark hover:bg-white;
+  @apply border-pd-navy bg-white text-pd-navy hover:bg-white;
 }
 [data-theme="paramount"] .input,
 [data-theme="paramount"] .select,
 [data-theme="paramount"] .textarea {
-  @apply rounded-[9px] border border-pd-line2 bg-pd-surface2 text-sm font-normal text-pd-text focus:border-pd-teal focus:bg-white focus:outline-none;
+  @apply rounded-[12px] border border-pd-line2 bg-white text-sm font-normal text-pd-text focus:border-pd-teal focus:bg-white focus:outline-none;
 }
 [data-theme="paramount"] .toggle {
   --tglbg: #ffffff;
@@ -354,30 +377,33 @@
 
 @layer components {
   .pd-display {
-    font-family: "Fraunces", serif;
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
     @apply text-pd-ink;
   }
   .pd-kicker {
-    @apply text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-pd-teal-dark;
+    @apply text-[0.8rem] font-medium uppercase tracking-[0.1em] text-pd-ink;
   }
   .pd-label {
-    @apply text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-pd-muted;
+    @apply text-[0.66rem] font-medium uppercase tracking-[0.1em] text-pd-muted;
   }
   .pd-panel {
-    @apply rounded-[14px] border border-pd-line bg-white;
+    @apply rounded-[24px] border border-pd-line bg-white;
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
   }
   .pd-chip {
-    @apply inline-flex items-center gap-1.5 rounded-[9px] border border-pd-line2 bg-pd-surface2 px-3 py-1.5 text-xs font-normal text-pd-text transition-colors hover:border-pd-teal;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-pd-line2 bg-white px-4 py-2 text-[0.82rem] font-medium text-pd-ink transition-colors hover:border-pd-navy;
   }
   .pd-chip-on {
-    @apply border-pd-teal bg-[rgba(1,198,163,0.06)] font-medium text-pd-teal-dark;
+    @apply border-pd-navy bg-pd-navy text-white hover:border-pd-navy;
   }
   .pd-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-[9px] bg-pd-teal-dark px-6 py-3 text-[0.76rem] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-pd-teal hover:text-pd-ink disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-pd-navy px-[22px] py-[14px] text-[0.94rem] font-bold text-white transition-colors hover:bg-pd-red disabled:cursor-not-allowed disabled:bg-pd-navy disabled:opacity-40;
   }
   .pd-btn-secondary {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-[9px] border border-pd-line2 bg-white px-3 py-1.5 text-xs font-medium text-pd-text transition-colors hover:border-pd-teal;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-pd-line2 bg-white px-4 py-2 text-[0.84rem] font-medium text-pd-ink transition-colors hover:border-pd-navy;
   }
   .pd-dot {
     @apply inline-block h-2 w-2 rounded-full bg-pd-teal;

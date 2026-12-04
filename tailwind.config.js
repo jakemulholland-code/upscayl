@@ -17,8 +17,8 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Sora", "sans-serif"],
-        display: ["Fraunces", "serif"],
+        sans: ["Satoshi", "sans-serif"],
+        display: ["Bricolage Grotesque", "sans-serif"],
       },
       animation: {
         marquee: "marquee 25s linear infinite",
@@ -46,14 +46,18 @@ module.exports = {
       },
       colors: {
         pd: {
-          ink: "#1a1a1a",
-          text: "#2a2a2a",
+          ink: "#000000",
+          navy: "#0C1332",
+          "navy-light": "#212741",
+          blue: "#E9EDFD",
+          link: "#0A57AA",
+          text: "#1a1a1a",
           muted: "#6a6a6a",
           muted2: "#a3a3a3",
-          line: "#ededed",
+          line: "#efefef",
           line2: "#dedede",
           surface2: "#f6f7f8",
-          surface3: "#fbfbfc",
+          surface3: "#f9f9f9",
           teal: "#01C6A3",
           "teal-dark": "#008475",
           amber: "#E8A828",

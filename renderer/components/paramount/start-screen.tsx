@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { useAtom } from "jotai";
 import {
+  ArrowRightIcon,
   CheckIcon,
   ChevronDownIcon,
   FolderIcon,
@@ -52,7 +53,7 @@ function OptionChip({
           <ChevronDownIcon className="h-3 w-3 opacity-60" />
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-64 rounded-[12px] border-pd-line bg-white p-3 text-xs text-pd-text shadow-[0_8px_24px_rgba(16,24,40,0.08)]">
+      <PopoverContent className="w-64 rounded-[20px] border-pd-line bg-white p-3 text-xs text-pd-text shadow-[0_8px_24px_rgba(16,24,40,0.08)]">
         {children}
       </PopoverContent>
     </Popover>
@@ -71,8 +72,8 @@ function ChoiceRow({
   return (
     <button
       onClick={onClick}
-      className={`flex w-full items-center justify-between rounded-[9px] px-2.5 py-2 text-left hover:bg-pd-surface3 ${
-        selected ? "font-medium text-pd-teal-dark" : ""
+      className={`flex w-full items-center justify-between rounded-[12px] px-3 py-2 text-left hover:bg-pd-surface3 ${
+        selected ? "bg-pd-blue font-bold text-pd-navy" : ""
       }`}
     >
       <span>{children}</span>
@@ -193,12 +194,11 @@ export function StartScreen({
   return (
     <div className="flex flex-1 flex-col items-center overflow-y-auto bg-pd-surface3 px-6 py-12">
       <div className="pd-kicker flex items-center gap-2">
-        <span className="h-[2px] w-[26px] bg-pd-teal" aria-hidden="true" />
-        Upscale
+        Product image upscaler
       </div>
-      <h1 className="pd-display mt-3 text-center text-[2.6rem] font-black leading-tight tracking-[-0.025em]">
-        Upscale your{" "}
-        <span className="font-bold italic text-pd-teal-dark">images</span>
+      <h1 className="pd-display mt-4 text-center text-[3.4rem]">
+        Upscale Your{" "}
+        <span className="text-pd-red">Images</span>
       </h1>
       <p className="mt-3 max-w-[520px] text-center text-sm font-normal leading-relaxed text-pd-muted">
         Add single images or a whole folder. They&apos;re upscaled with AI and,
@@ -217,32 +217,32 @@ export function StartScreen({
           setDragging(false);
         }}
         onDrop={onDrop}
-        className={`mt-8 w-full max-w-[560px] rounded-[16px] border-[1.5px] border-dashed bg-white px-6 py-10 text-center transition-colors ${
+        className={`mt-8 w-full max-w-[560px] rounded-[30px] border-[1.5px] border-dashed bg-white px-6 py-10 text-center transition-colors ${
           dragging
-            ? "border-pd-teal bg-[rgba(1,198,163,0.04)]"
+            ? "border-pd-navy bg-pd-blue"
             : "border-pd-line2"
         }`}
       >
         {total === 0 ? (
           <>
             <ImageUpIcon
-              className="mx-auto h-7 w-7 text-pd-teal-dark"
+              className="mx-auto h-8 w-8 text-pd-navy"
               strokeWidth={1.5}
             />
-            <p className="mt-3 text-sm font-medium text-pd-ink">
+            <p className="pd-display mt-3 text-xl">
               Drop images or a folder here
             </p>
             <p className="mt-1 text-xs text-pd-muted">
               or{" "}
               <button
-                className="font-semibold text-pd-teal-dark hover:underline"
+                className="font-bold text-pd-link underline-offset-2 hover:underline"
                 onClick={browseFiles}
               >
                 browse files
               </button>{" "}
               ·{" "}
               <button
-                className="font-semibold text-pd-teal-dark hover:underline"
+                className="font-bold text-pd-link underline-offset-2 hover:underline"
                 onClick={chooseFolder}
               >
                 choose folder
@@ -254,15 +254,15 @@ export function StartScreen({
           </>
         ) : (
           <div className="flex items-center gap-4 text-left">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] bg-[rgba(1,198,163,0.08)]">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-pd-blue">
               {inputs.folders.length > 0 ? (
-                <FolderIcon className="h-5 w-5 text-pd-teal-dark" />
+                <FolderIcon className="h-5 w-5 text-pd-navy" />
               ) : (
-                <ImageUpIcon className="h-5 w-5 text-pd-teal-dark" />
+                <ImageUpIcon className="h-5 w-5 text-pd-navy" />
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="pd-display truncate text-lg font-bold">
+              <p className="pd-display truncate text-xl">
                 {selectionSummary().title}
               </p>
               <p className="truncate text-xs text-pd-muted">
@@ -405,6 +405,7 @@ export function StartScreen({
             {total === 0
               ? "Add images to start"
               : `Upscale ${total} image${total === 1 ? "" : "s"}`}
+            {total > 0 && <ArrowRightIcon className="h-4 w-4" />}
           </button>
         ) : (
           <div className="pd-panel w-full p-5">
@@ -415,7 +416,7 @@ export function StartScreen({
                   {progress.current}
                 </p>
               </div>
-              <p className="pd-display shrink-0 text-2xl font-bold">
+              <p className="pd-display shrink-0 text-3xl">
                 {progress.total > 0 ? (
                   <>
                     {progress.done}

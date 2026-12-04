@@ -1,13 +1,7 @@
 import "../styles/globals.css";
-import "@fontsource/sora/300.css";
-import "@fontsource/sora/400.css";
-import "@fontsource/sora/500.css";
-import "@fontsource/sora/600.css";
-import "@fontsource/sora/700.css";
-import "@fontsource/fraunces/600.css";
-import "@fontsource/fraunces/700.css";
-import "@fontsource/fraunces/900.css";
-import "@fontsource/fraunces/700-italic.css";
+import "@fontsource/bricolage-grotesque/500.css";
+import "@fontsource/bricolage-grotesque/600.css";
+import "@fontsource/bricolage-grotesque/700.css";
 import Head from "next/head";
 import { AppProps } from "next/app";
 import { Provider } from "jotai";

@@ -52,12 +52,12 @@ export function ResultsGallery({
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-pd-line bg-white px-8 py-6">
         <div>
           <p className="pd-kicker">{stopped ? "Stopped" : "Results"}</p>
-          <h1 className="pd-display mt-1 text-[1.9rem] font-black leading-tight tracking-[-0.02em]">
+          <h1 className="pd-display mt-2 text-[2.4rem]">
             {items.length - items.filter((i) => i.status === "failed").length}{" "}
-            image
+            Image
             {items.length === 1 ? "" : "s"}{" "}
-            <span className="font-bold italic text-pd-teal-dark">
-              upscaled
+            <span className="text-pd-teal-dark">
+              Upscaled
             </span>
           </h1>
         </div>
@@ -67,7 +67,7 @@ export function ResultsGallery({
               <FolderOpenIcon className="h-3.5 w-3.5" /> Open folder
             </button>
           )}
-          <button className="pd-btn-primary !px-4 !py-2" onClick={onDone}>
+          <button className="pd-btn-primary" onClick={onDone}>
             <PlusIcon className="h-3.5 w-3.5" /> Upscale more
           </button>
         </div>
@@ -114,7 +114,7 @@ export function ResultsGallery({
         </div>
 
         {messages.length > 0 && (
-          <div className="mb-5 rounded-[12px] border border-[rgba(232,168,40,0.4)] bg-[rgba(232,168,40,0.07)] px-4 py-3 text-xs">
+          <div className="mb-5 rounded-[20px] border border-[rgba(232,168,40,0.4)] bg-[rgba(232,168,40,0.07)] px-4 py-3 text-xs">
             <button
               className="flex w-full items-center gap-2 text-left font-medium text-[#8a5f0a]"
               onClick={() => setShowMessages((v) => !v)}
@@ -183,7 +183,7 @@ function Stat({
   return (
     <div className="flex items-baseline gap-2">
       <span
-        className={`pd-display text-2xl font-bold ${
+        className={`pd-display text-3xl ${
           tone === "amber" ? "!text-[#b57f12]" : ""
         }`}
       >
@@ -206,12 +206,12 @@ function ResultCard({
       ? "border-pd-red"
       : item.status === "warning"
         ? "border-pd-amber"
-        : "border-pd-line hover:border-pd-teal";
+        : "border-pd-line hover:border-pd-navy";
   return (
     <button
       onClick={onOpen}
-      className={`group flex flex-col overflow-hidden rounded-[12px] border bg-white text-left transition-colors ${border}`}
-      style={{ boxShadow: "0 1px 2px rgba(16,24,40,.03)" }}
+      className={`group flex flex-col overflow-hidden rounded-[20px] border bg-white text-left transition-colors ${border}`}
+      
     >
       <div className="checker flex aspect-square w-full items-center justify-center overflow-hidden bg-pd-surface2">
         {item.output ? (
@@ -230,7 +230,7 @@ function ResultCard({
         )}
       </div>
       <div className="border-t border-pd-line px-3 py-2.5 text-[0.7rem] leading-relaxed">
-        <p className="truncate font-medium text-pd-ink" title={item.name}>
+        <p className="truncate text-[0.8rem] font-bold text-pd-ink" title={item.name}>
           {item.name}
         </p>
         {item.output && (

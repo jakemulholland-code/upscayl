@@ -47,7 +47,7 @@ export function ResultViewer({
       onClick={onClose}
     >
       <div
-        className="mx-auto flex w-full max-w-[1400px] overflow-hidden rounded-[14px] bg-white"
+        className="mx-auto flex w-full max-w-[1400px] overflow-hidden rounded-[30px] bg-white"
         onClick={(e) => e.stopPropagation()}
       >
         {/* COMPARE */}
@@ -91,7 +91,7 @@ export function ResultViewer({
           {hasPrev && (
             <button
               aria-label="Previous image"
-              className="absolute left-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-pd-line bg-white hover:border-pd-teal"
+              className="absolute left-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-pd-line bg-white hover:border-pd-navy"
               onClick={() => setIndex(index - 1)}
             >
               <ChevronLeftIcon className="h-4 w-4" />
@@ -100,7 +100,7 @@ export function ResultViewer({
           {hasNext && (
             <button
               aria-label="Next image"
-              className="absolute right-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-pd-line bg-white hover:border-pd-teal"
+              className="absolute right-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-pd-line bg-white hover:border-pd-navy"
               onClick={() => setIndex(index + 1)}
             >
               <ChevronRightIcon className="h-4 w-4" />
@@ -116,7 +116,7 @@ export function ResultViewer({
                 {index + 1} of {items.length}
               </p>
               <p
-                className="pd-display mt-1 break-words text-lg font-bold leading-snug"
+                className="pd-display mt-1 break-words text-xl"
                 title={item.name}
               >
                 {item.name}
@@ -150,7 +150,7 @@ export function ResultViewer({
 
             {item.notes.length > 0 && (
               <div
-                className={`rounded-[12px] px-3 py-2.5 leading-relaxed ${
+                className={`rounded-[16px] px-3 py-2.5 leading-relaxed ${
                   item.status === "failed"
                     ? "bg-[rgba(218,26,80,0.06)] text-pd-red"
                     : "bg-[rgba(232,168,40,0.08)] text-[#8a5f0a]"
@@ -203,7 +203,7 @@ function Detail({
   return (
     <div>
       <p className="pd-label mb-1">{label}</p>
-      <p className="pd-display text-xl font-bold">{value}</p>
+      <p className="pd-display text-2xl">{value}</p>
       {sub && <p className="text-pd-muted">{sub}</p>}
     </div>
   );

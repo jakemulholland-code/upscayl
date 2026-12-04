@@ -12,7 +12,7 @@ export function TopBar({
   inSettings: boolean;
 }) {
   return (
-    <header className="flex h-[64px] shrink-0 items-center justify-between border-b border-pd-line bg-white px-6">
+    <header className="flex h-[74px] shrink-0 items-center justify-between border-b border-pd-line bg-white px-6">
       <div className="flex items-center gap-4">
         <ParamountLogo className="h-[30px] w-auto text-pd-ink" />
         <span className="h-6 w-px bg-pd-line" aria-hidden="true" />
