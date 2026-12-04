@@ -23,6 +23,7 @@ import {
   scaleAtom,
   upscaleEnabledAtom,
   useCustomWidthAtom,
+  customWidthAtom,
 } from "@/atoms/user-settings-atom";
 import { summarise, usePresets } from "./presets";
 import {
@@ -116,9 +117,10 @@ export function StartScreen({
   const merchantLimits = useAtomValue(merchantLimitsAtom);
   const [scale, setScale] = useAtom(scaleAtom);
   const [upscale, setUpscale] = useAtom(upscaleEnabledAtom);
+  const customWidth = useAtomValue(customWidthAtom);
   const { presets, active, apply } = usePresets();
   const verb = upscale ? "Upscale" : "Convert";
-  const [useCustomWidth] = useAtom(useCustomWidthAtom);
+  const [useCustomWidth, setUseCustomWidth] = useAtom(useCustomWidthAtom);
   const [format, setFormat] = useAtom(saveImageAsAtom);
   const [useChosenFolder, setUseChosenFolder] = useAtom(
     rememberOutputFolderAtom,
@@ -389,7 +391,7 @@ export function StartScreen({
             !upscale
               ? "No upscaling"
               : useCustomWidth
-                ? "Custom width"
+                ? `${customWidth}px wide`
                 : `${scale}x`
           }
         >
@@ -400,6 +402,7 @@ export function StartScreen({
               selected={upscale && !useCustomWidth && scale === value}
               onClick={() => {
                 setUpscale(true);
+                setUseCustomWidth(false);
                 setScale(value);
               }}
             >
@@ -409,11 +412,20 @@ export function StartScreen({
           <ChoiceRow selected={!upscale} onClick={() => setUpscale(false)}>
             No upscaling (convert / compress only)
           </ChoiceRow>
-          {upscale && useCustomWidth && (
-            <p className="mt-2 text-[0.66rem] text-pd-amber">
-              A custom width is set in Settings and takes priority.
-            </p>
+          {customWidth > 0 && (
+            <ChoiceRow
+              selected={upscale && useCustomWidth}
+              onClick={() => {
+                setUpscale(true);
+                setUseCustomWidth(true);
+              }}
+            >
+              {customWidth}px wide
+            </ChoiceRow>
           )}
+          <p className="mt-2 text-[0.66rem] text-pd-muted2">
+            Set an exact output width in Settings or in a preset.
+          </p>
         </OptionChip>
 
         <OptionChip label={format.toUpperCase()}>

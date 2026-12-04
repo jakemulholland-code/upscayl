@@ -10,7 +10,12 @@ import {
   RotateCcwIcon,
   Trash2Icon,
 } from "lucide-react";
+import { useAtomValue } from "jotai";
+import { MODELS } from "@common/models-list";
+import { customModelIdsAtom } from "@/atoms/models-list-atom";
+import { translationAtom } from "@/atoms/translations-atom";
 import {
+  modelName,
   Preset,
   PresetFormat,
   PresetSettings,
@@ -118,6 +123,21 @@ function PresetEditor({
   const set = <K extends keyof PresetSettings>(key: K, value: Preset[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
   const lossy = draft.format !== "png";
+  const t = useAtomValue(translationAtom);
+  const customModels = useAtomValue(customModelIdsAtom);
+  const builtInName = (id: string) => {
+    const name = t(`APP.MODEL_SELECTION.MODELS.${id}.NAME` as any);
+    return name && !String(name).startsWith("APP.") ? String(name) : modelName(id);
+  };
+  const modelIds = [
+    ...Object.keys(MODELS),
+    ...customModels,
+    // Keep a model that's no longer installed selectable, so saving
+    // doesn't silently change it.
+    ...(draft.model in MODELS || customModels.includes(draft.model)
+      ? []
+      : [draft.model]),
+  ];
 
   return (
     <div className="rounded-[20px] border border-pd-line2 bg-pd-surface3 px-5 py-4">
@@ -135,7 +155,7 @@ function PresetEditor({
       <div className="mt-3">
         <Field
           label="AI upscaling"
-          hint="Off = convert and compress only, much faster."
+          hint="Off = convert and compress only, much faster. Width = upscale to an exact output width."
         >
           <Pill on={!draft.upscale} onClick={() => set("upscale", false)}>
             Off
@@ -143,16 +163,58 @@ function PresetEditor({
           {(["2", "3", "4"] as const).map((s) => (
             <Pill
               key={s}
-              on={draft.upscale && draft.scale === s}
+              on={draft.upscale && draft.sizeMode === "scale" && draft.scale === s}
               onClick={() => {
                 set("upscale", true);
+                set("sizeMode", "scale");
                 set("scale", s);
               }}
             >
               {s}x
             </Pill>
           ))}
+          <Pill
+            on={draft.upscale && draft.sizeMode === "width"}
+            onClick={() => {
+              set("upscale", true);
+              set("sizeMode", "width");
+            }}
+          >
+            Width
+          </Pill>
         </Field>
+
+        {draft.upscale && draft.sizeMode === "width" && (
+          <Field
+            label="Output width"
+            hint="Every image is upscaled, then resized to exactly this width."
+          >
+            <input
+              type="number"
+              className={numberInput}
+              value={draft.customWidth > 0 ? draft.customWidth : ""}
+              min={1}
+              onChange={(e) => set("customWidth", toInt(e.currentTarget.value))}
+            />
+            <span className="text-xs text-pd-muted">px</span>
+          </Field>
+        )}
+
+        {draft.upscale && (
+          <Field label="AI model" hint="Change it if results look too soft or too sharp.">
+            <select
+              className="select select-sm h-9 min-w-[200px]"
+              value={draft.model}
+              onChange={(e) => set("model", e.currentTarget.value)}
+            >
+              {modelIds.map((id) => (
+                <option key={id} value={id}>
+                  {id in MODELS ? builtInName(id) : id}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
 
         <Field label="Save as">
           {(["jpg", "png", "webp"] as PresetFormat[]).map((f) => (
@@ -219,6 +281,18 @@ function PresetEditor({
         </Field>
 
         <Field
+          label="Copy metadata"
+          hint="Keeps EXIF and other details from the original."
+        >
+          <input
+            type="checkbox"
+            className="toggle"
+            checked={draft.copyMetadata}
+            onChange={() => set("copyMetadata", !draft.copyMetadata)}
+          />
+        </Field>
+
+        <Field
           label="Google Merchant Center limits"
           hint="Keeps images under 64 megapixels and 16 MB."
         >
@@ -239,7 +313,10 @@ function PresetEditor({
           </button>
           <button
             className="pd-btn-primary !px-4 !py-2 !text-[0.84rem]"
-            disabled={draft.name.trim() === ""}
+            disabled={
+              draft.name.trim() === "" ||
+              (draft.upscale && draft.sizeMode === "width" && draft.customWidth <= 0)
+            }
             onClick={() => onSave({ ...draft, name: draft.name.trim() })}
           >
             <CheckIcon className="h-3.5 w-3.5" /> Save preset

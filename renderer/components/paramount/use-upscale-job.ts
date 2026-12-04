@@ -304,6 +304,7 @@ export function useUpscaleJob() {
           productFillPercent: base.productFillPercent,
           merchantLimits: base.merchantLimits,
           maxLongestSide: base.maxLongestSide,
+          copyMetadata: settings.copyMetadata,
         } as ConvertImagePayload);
       if (result.error) {
         messagesRef.current.push(`${fileName(image)}: ${result.error}`);

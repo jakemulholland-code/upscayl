@@ -90,6 +90,7 @@ export type ConvertImagePayload = {
   productFillPercent?: number;
   merchantLimits?: boolean;
   maxLongestSide?: number;
+  copyMetadata?: boolean;
 };
 
 /** What the user dropped or picked, sorted into images and folders. */

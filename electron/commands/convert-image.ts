@@ -5,6 +5,7 @@ import { ConvertImagePayload } from "../../common/types/types";
 import decodePath from "../../common/decode-path";
 import logit from "../utils/logit";
 import { applyProductFraming } from "../utils/product-framing";
+import { copyMetadata } from "../utils/copy-metadata";
 
 sharp.cache(false);
 
@@ -49,6 +50,13 @@ const convertImage = async (
       source,
     );
     logit("✅ Converted: ", outFile, JSON.stringify(result));
+    if (payload.copyMetadata) {
+      try {
+        await copyMetadata(imagePath, outFile);
+      } catch (error) {
+        logit("❌ Error copying metadata: ", error);
+      }
+    }
     return { output: outFile };
   } catch (error) {
     logit("❌ Conversion failed: ", imagePath, error);
