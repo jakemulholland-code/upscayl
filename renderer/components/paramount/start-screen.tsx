@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { useAtom } from "jotai";
+import { useAtom, useAtomValue } from "jotai";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -12,6 +12,7 @@ import {
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import { ResolvedInputs } from "@common/types/types";
 import {
+  merchantLimitsAtom,
   minDimensionAtom,
   productFillPercentAtom,
   rememberOutputFolderAtom,
@@ -102,6 +103,7 @@ export function StartScreen({
 
   const [minDimension, setMinDimension] = useAtom(minDimensionAtom);
   const [productFill, setProductFill] = useAtom(productFillPercentAtom);
+  const merchantLimits = useAtomValue(merchantLimitsAtom);
   const [scale, setScale] = useAtom(scaleAtom);
   const [useCustomWidth] = useAtom(useCustomWidthAtom);
   const [format, setFormat] = useAtom(saveImageAsAtom);
@@ -324,6 +326,8 @@ export function StartScreen({
           </ChoiceRow>
           <p className="mt-2 text-[0.66rem] text-pd-muted2">
             Change the size and fill in Settings.
+            {merchantLimits &&
+              " Outputs are always kept under Google Merchant Center's 64 MP / 16 MB limits."}
           </p>
         </OptionChip>
 

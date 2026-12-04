@@ -252,6 +252,14 @@ function ResultCard({
             {item.notes[0]}
           </p>
         )}
+        {item.status === "ok" && item.notes.length > 0 && (
+          <p
+            className="mt-1 font-medium text-pd-teal-dark"
+            title={item.notes.join("\n")}
+          >
+            Fitted to Merchant Center limits
+          </p>
+        )}
       </div>
     </button>
   );

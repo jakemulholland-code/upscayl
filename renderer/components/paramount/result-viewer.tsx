@@ -153,7 +153,9 @@ export function ResultViewer({
                 className={`rounded-[16px] px-3 py-2.5 leading-relaxed ${
                   item.status === "failed"
                     ? "bg-[rgba(218,26,80,0.06)] text-pd-red"
-                    : "bg-[rgba(232,168,40,0.08)] text-[#8a5f0a]"
+                    : item.status === "warning"
+                      ? "bg-[rgba(232,168,40,0.08)] text-[#8a5f0a]"
+                      : "bg-pd-blue text-pd-navy"
                 }`}
               >
                 {item.notes.map((note, i) => (

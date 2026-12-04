@@ -84,7 +84,11 @@ const buildItem = async (
 ): Promise<ResultItem> => {
   const [orig, out] = await Promise.all([describe(original), describe(output)]);
   const exists = out.bytes !== null;
-  const notes = exists && output ? getFramingNotes(output) : [];
+  const { warnings, info } =
+    exists && output ? getFramingNotes(output) : { warnings: [], info: [] };
+  // Warnings need a look; info notes (e.g. shrunk to fit Merchant Center
+  // limits) are shown but leave the image marked as ready.
+  const notes = [...warnings, ...info];
   return {
     name: path.basename(output && exists ? output : original),
     original,
@@ -95,7 +99,7 @@ const buildItem = async (
     originalWidth: orig.width,
     originalHeight: orig.height,
     originalBytes: orig.bytes,
-    status: !exists ? "failed" : notes.length > 0 ? "warning" : "ok",
+    status: !exists ? "failed" : warnings.length > 0 ? "warning" : "ok",
     notes: !exists
       ? ["This image wasn't upscaled. Check the logs in Settings."]
       : // Notes start with the file name; the card already shows it.

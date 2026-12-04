@@ -87,7 +87,7 @@ export function SettingsScreen({ version }: { version: string }) {
 
         <Panel
           name="Product ready"
-          description="Minimum size and product framing, used when Product ready is on."
+          description="Minimum size and product framing, used when Product ready is on, plus Google Merchant Center limits."
         >
           <InputProductFraming />
         </Panel>

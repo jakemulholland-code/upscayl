@@ -13,6 +13,7 @@ import {
   copyMetadataAtom,
   customWidthAtom,
   gpuIdAtom,
+  merchantLimitsAtom,
   minDimensionAtom,
   noImageProcessingAtom,
   overwriteAtom,
@@ -92,6 +93,7 @@ export function useUpscaleJob() {
     copyMetadata: useAtomValue(copyMetadataAtom),
     minDimension: useAtomValue(minDimensionAtom),
     productFillPercent: useAtomValue(productFillPercentAtom),
+    merchantLimits: useAtomValue(merchantLimitsAtom),
     rememberOutputFolder: useAtomValue(rememberOutputFolderAtom),
     savedOutputPath: useAtomValue(savedOutputPathAtom),
     turnOffNotifications: useAtomValue(turnOffNotificationsAtom),
@@ -203,6 +205,7 @@ export function useUpscaleJob() {
     copyMetadata: settings.copyMetadata,
     minDimension: settings.minDimension,
     productFillPercent: settings.productFillPercent,
+    merchantLimits: settings.merchantLimits,
   });
 
   /** Where outputs go: the chosen folder, or next to the originals. */

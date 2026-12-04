@@ -102,6 +102,15 @@ export const productFillPercentAtom = atomWithStorage<number>(
   0,
 );
 
+/**
+ * Keep outputs within Google Merchant Center's image limits (64 megapixels,
+ * 16 MB), shrinking them if needed. On by default.
+ */
+export const merchantLimitsAtom = atomWithStorage<boolean>(
+  "merchantLimits",
+  true,
+);
+
 // CLIENT SIDE ONLY
 export const showSidebarAtom = atomWithStorage("showSidebar", true);
 

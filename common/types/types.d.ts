@@ -20,6 +20,8 @@ export type ImageUpscaylPayload = {
   minDimension?: number;
   /** Product fill % along its longest side on a square canvas (0 = off). */
   productFillPercent?: number;
+  /** Keep within Google Merchant Center limits (64 MP, 16 MB). */
+  merchantLimits?: boolean;
 };
 
 export type DoubleUpscaylPayload = {
@@ -44,6 +46,8 @@ export type DoubleUpscaylPayload = {
   minDimension?: number;
   /** Product fill % along its longest side on a square canvas (0 = off). */
   productFillPercent?: number;
+  /** Keep within Google Merchant Center limits (64 MP, 16 MB). */
+  merchantLimits?: boolean;
 };
 
 export type BatchUpscaylPayload = {
@@ -65,6 +69,8 @@ export type BatchUpscaylPayload = {
   minDimension?: number;
   /** Product fill % along its longest side on a square canvas (0 = off). */
   productFillPercent?: number;
+  /** Keep within Google Merchant Center limits (64 MP, 16 MB). */
+  merchantLimits?: boolean;
 };
 
 /** What the user dropped or picked, sorted into images and folders. */

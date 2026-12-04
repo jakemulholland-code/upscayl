@@ -16,7 +16,16 @@ export type ProductFramingOptions = {
   productFillPercent?: number;
   /** Upscayl's compression setting (0 = best quality). */
   compression?: number | string;
+  /**
+   * Keep outputs within Google Merchant Center's image limits
+   * (64 megapixels and 16 MB), shrinking them if needed.
+   */
+  merchantLimits?: boolean;
 };
+
+/** Google Merchant Center: images can be at most 64 MP and 16 MB. */
+export const MERCHANT_MAX_PIXELS = 64_000_000;
+export const MERCHANT_MAX_BYTES = 16_000_000;
 
 export type ProductFramingResult = {
   changed: boolean;
@@ -25,6 +34,8 @@ export type ProductFramingResult = {
   /** Product's longest side as a % of the canvas, when framing was applied. */
   productFill: number | null;
   warnings: string[];
+  /** Expected changes, such as shrinking to fit Merchant Center limits. */
+  info: string[];
 };
 
 export const FRAMING_EXTENSIONS = ["png", "jpg", "jpeg", "webp"];
@@ -33,16 +44,26 @@ export const FRAMING_EXTENSIONS = ["png", "jpg", "jpeg", "webp"];
  * Notes from the last framing of each output file, keyed by normalised
  * path, so the results gallery can show why an image needs a look.
  */
-const framingNotes = new Map<string, string[]>();
+type FramingNotes = {
+  /** Problems the user should look at. */
+  warnings: string[];
+  /** Things we changed that are expected and fine (e.g. shrunk to fit limits). */
+  info: string[];
+};
+const framingNotes = new Map<string, FramingNotes>();
 const noteKey = (file: string) => path.resolve(file).toLowerCase();
-export const getFramingNotes = (file: string) =>
-  framingNotes.get(noteKey(file)) ?? [];
+export const getFramingNotes = (file: string): FramingNotes =>
+  framingNotes.get(noteKey(file)) ?? { warnings: [], info: [] };
+
+const megabytes = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)} MB`;
 
 /** How different (0-255 per channel) colours can be and still count as background. */
 const BACKGROUND_THRESHOLD = 24;
 
 export const isProductFramingEnabled = (opts: ProductFramingOptions) =>
-  (opts.minDimension ?? 0) > 0 || (opts.productFillPercent ?? 0) > 0;
+  (opts.minDimension ?? 0) > 0 ||
+  (opts.productFillPercent ?? 0) > 0 ||
+  opts.merchantLimits === true;
 
 type RGBA = { r: number; g: number; b: number; alpha: number };
 
@@ -79,10 +100,73 @@ const encode = (img: sharp.Sharp, ext: string, compression: number) => {
     case "webp":
       return img.webp({ quality });
     default:
+      // PNG compression is lossless, so never write uncompressed files
+      // (level 0 makes an 8000px image ~250 MB for no quality gain).
       return img.png({
-        compressionLevel: Math.min(9, Math.max(0, Math.round((compression / 100) * 9))),
+        compressionLevel: Math.min(9, Math.max(6, Math.round((compression / 100) * 9))),
       });
   }
+};
+
+const isLossy = (ext: string) => ext === "jpg" || ext === "jpeg" || ext === "webp";
+
+/**
+ * Re-encodes an image until it's under `maxBytes`: first with stronger
+ * compression (PNG level 9, or JPG/WebP quality stepping down to 80), then by
+ * shrinking it, never below `minSide` on its shorter side.
+ */
+const fitFileSize = async (
+  source: Buffer,
+  ext: string,
+  compression: number,
+  width: number,
+  height: number,
+  maxBytes: number,
+  minSide: number,
+) => {
+  const startQuality = Math.min(100, Math.max(1, 100 - compression));
+  // Compression settings to try, gentlest first. Expressed as Upscayl
+  // "compression" values so encode() can be reused.
+  const steps = isLossy(ext)
+    ? [92, 88, 84, 80]
+        .filter((q) => q < startQuality)
+        .map((q) => 100 - q)
+    : [100]; // PNG: maximum (lossless) compression.
+  let best = compression;
+  let out: Buffer | null = null;
+  for (const step of steps) {
+    best = step;
+    out = await encode(sharp(source), ext, step).toBuffer();
+    if (out.length <= maxBytes) return { out, width, height, resized: false };
+  }
+  if (!out) out = await encode(sharp(source), ext, best).toBuffer();
+
+  // Still too big: shrink, guessing the scale from how far over we are.
+  let w = width;
+  let h = height;
+  let resized = false;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const factor = Math.min(0.95, Math.sqrt(maxBytes / out.length) * 0.97);
+    let nw = Math.floor(w * factor);
+    let nh = Math.floor(h * factor);
+    const shortSide = Math.min(nw, nh);
+    if (minSide > 0 && shortSide < minSide) {
+      const lift = minSide / shortSide;
+      nw = Math.ceil(nw * lift);
+      nh = Math.ceil(nh * lift);
+    }
+    if (nw >= w && nh >= h) break; // Can't go smaller without breaking the minimum.
+    w = nw;
+    h = nh;
+    out = await encode(
+      sharp(source).resize(w, h, { fit: "fill", kernel: "lanczos3" }),
+      ext,
+      best,
+    ).toBuffer();
+    resized = true;
+    if (out.length <= maxBytes) break;
+  }
+  return { out, width: w, height: h, resized };
 };
 
 /**
@@ -178,11 +262,64 @@ export const applyProductFraming = async (
     changed = true;
   }
 
+  const info: string[] = [];
+  const limits = opts.merchantLimits === true;
+
+  // Merchant Center: at most 64 megapixels.
+  if (limits && width * height > MERCHANT_MAX_PIXELS) {
+    const factor = Math.sqrt(MERCHANT_MAX_PIXELS / (width * height));
+    const newWidth = Math.floor(width * factor);
+    const newHeight = Math.floor(height * factor);
+    pipeline = await sharp(pipeline)
+      .resize(newWidth, newHeight, { fit: "fill", kernel: "lanczos3" })
+      .toBuffer();
+    info.push(
+      `${path.basename(file)}: reduced from ${width}x${height} to ${newWidth}x${newHeight} to stay within Google Merchant Center's 64 megapixel limit.`,
+    );
+    width = newWidth;
+    height = newHeight;
+    changed = true;
+  }
+
+  let out: Buffer = changed
+    ? await encode(sharp(pipeline), ext, compression).toBuffer()
+    : original;
+
+  // Merchant Center: at most 16 MB.
+  if (limits && out.length > MERCHANT_MAX_BYTES) {
+    const before = out.length;
+    const fitted = await fitFileSize(
+      pipeline,
+      ext,
+      compression,
+      width,
+      height,
+      MERCHANT_MAX_BYTES,
+      minDimension,
+    );
+    out = fitted.out;
+    changed = true;
+    if (out.length > MERCHANT_MAX_BYTES) {
+      warnings.push(
+        `${path.basename(file)}: is ${megabytes(out.length)}, over Google Merchant Center's 16 MB limit, and couldn't be made smaller without going below the minimum size. Try saving as JPG.`,
+      );
+    } else if (fitted.resized) {
+      info.push(
+        `${path.basename(file)}: reduced from ${width}x${height} (${megabytes(before)}) to ${fitted.width}x${fitted.height} (${megabytes(out.length)}) to stay within Google Merchant Center's 16 MB limit.`,
+      );
+    } else {
+      info.push(
+        `${path.basename(file)}: compressed from ${megabytes(before)} to ${megabytes(out.length)} to stay within Google Merchant Center's 16 MB limit.`,
+      );
+    }
+    width = fitted.width;
+    height = fitted.height;
+  }
+
   if (changed) {
-    const out = await encode(sharp(pipeline), ext, compression).toBuffer();
     await fs.promises.writeFile(file, out);
   }
 
-  framingNotes.set(noteKey(file), warnings);
-  return { changed, width, height, productFill, warnings };
+  framingNotes.set(noteKey(file), { warnings, info });
+  return { changed, width, height, productFill, warnings, info };
 };

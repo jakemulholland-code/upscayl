@@ -1,4 +1,5 @@
 import {
+  merchantLimitsAtom,
   minDimensionAtom,
   productFillPercentAtom,
 } from "@/atoms/user-settings-atom";
@@ -15,6 +16,7 @@ const inputClass =
 export function InputProductFraming() {
   const [minDimension, setMinDimension] = useAtom(minDimensionAtom);
   const [productFill, setProductFill] = useAtom(productFillPercentAtom);
+  const [merchantLimits, setMerchantLimits] = useAtom(merchantLimitsAtom);
   const t = useAtomValue(translationAtom);
 
   return (
@@ -89,6 +91,29 @@ export function InputProductFraming() {
             className={inputClass}
           />
           <span className="text-xs">%</span>
+        </div>
+      </div>
+
+      {/* MERCHANT CENTER LIMITS */}
+      <div>
+        <div className="flex flex-col gap-1">
+          <p className="text-sm font-medium uppercase">
+            Keep within Google Merchant Center limits
+          </p>
+          <p className="text-xs text-base-content/80">
+            Google rejects images over 64 megapixels or 16 MB. Larger outputs
+            are compressed, then shrunk if needed, never below the minimum
+            size. Applies to every upscale, even with Product ready off.
+          </p>
+        </div>
+        <div className="mt-2 flex items-center gap-2">
+          <input
+            type="checkbox"
+            className="toggle"
+            checked={merchantLimits}
+            onChange={() => setMerchantLimits(!merchantLimits)}
+          />
+          <span className="text-xs">64 MP · 16 MB</span>
         </div>
       </div>
     </div>
