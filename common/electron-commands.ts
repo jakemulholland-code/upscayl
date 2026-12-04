@@ -11,7 +11,9 @@ const ELECTRON_COMMANDS = {
   FOLDER_UPSCAYL_DONE: "Folder upscaling successful",
   FOLDER_UPSCAYL_PROGRESS:
     "Send Folder Upscaling Progress from Main to Renderer",
+  FOLDER_UPSCAYL_COUNT: "Send Folder Upscaling Image Count from Main to Renderer",
   OPEN_FOLDER: "Open Folder",
+  OPEN_LOG_FOLDER: "Open Log Folder",
   UPSCAYL_VIDEO: "Upscale the Video",
   UPSCAYL_VIDEO_DONE: "Video Upscaling Done",
   UPSCAYL_VIDEO_PROGRESS: "Send Video Upscale Progress from Main to Renderer",

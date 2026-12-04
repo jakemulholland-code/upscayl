@@ -20,9 +20,11 @@ import { atomWithStorage } from "jotai/utils";
 
 // Define the shape of the translations
 type Translations = typeof en;
+// Other languages may lag behind en.json; missing strings fall back to English.
+type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
 type Locales = "ar" | "en" | "tr" | "ru" | "uk" | "ja" | "zh" | "es" | "fr" | "de" | "vi" | "pt" | "ptBR" | "id" | "caVAL" | "hu" | "pl";
 
-const translations: Record<Locales, Translations> = {
+const translations: Record<Locales, DeepPartial<Translations>> = {
   ar,
   en,
   tr,
@@ -53,7 +55,7 @@ type NestedKeyOf<Object> = Object extends object
 
 // Utility function to access nested translation keys
 const getNestedTranslation = (
-  obj: Translations,
+  obj: DeepPartial<Translations>,
   key: NestedKeyOf<Translations>,
 ): string => {
   // Split the key into an array of nested parts
@@ -80,7 +82,11 @@ export const translationAtom = atom((get) => {
     key: NestedKeyOf<Translations>,
     params: Record<string, string> = {},
   ): string => {
-    const template = getNestedTranslation(translations[locale], key);
+    let template = getNestedTranslation(translations[locale], key);
+    // Fall back to English for strings not translated yet.
+    if (template === key && locale !== "en") {
+      template = getNestedTranslation(translations.en, key);
+    }
 
     // Replace placeholders with parameters, e.g., {name} => John
     return Object.keys(params).reduce(

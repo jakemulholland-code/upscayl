@@ -1,6 +1,7 @@
 import { translationAtom } from "@/atoms/translations-atom";
 import { useAtomValue } from "jotai";
 import React, { useEffect } from "react";
+import { ELECTRON_COMMANDS } from "@common/electron-commands";
 
 type LogAreaProps = {
   copyOnClickHandler: () => void;
@@ -33,6 +34,14 @@ export function LogArea({
             <span>{t("SETTINGS.LOG_AREA.BUTTON_TITLE")}</span>
           )}
         </button>
+        <button
+          className="btn btn-primary btn-xs"
+          onClick={() =>
+            window.electron.send(ELECTRON_COMMANDS.OPEN_LOG_FOLDER, null)
+          }
+        >
+          {t("SETTINGS.LOG_AREA.OPEN_FOLDER")}
+        </button>
       </div>
       <code
         className="relative flex h-52 max-h-52 flex-col gap-3 overflow-y-auto break-all rounded-btn rounded-r-none bg-base-200 p-4 text-xs"
@@ -44,8 +53,8 @@ export function LogArea({
           </p>
         )}
 
-        {logData.map((logLine: any) => {
-          return <p className="">{logLine}</p>;
+        {logData.map((logLine: any, index: number) => {
+          return <p key={index}>{logLine}</p>;
         })}
       </code>
     </div>

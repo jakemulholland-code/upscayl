@@ -17,7 +17,9 @@ import { FEATURE_FLAGS } from "@common/feature-flags";
 import TurnOffNotificationsToggle from "./turn-off-notifications-toggle";
 import { cn } from "@/lib/utils";
 import { InputCustomResolution } from "./input-custom-resolution";
+import { InputProductFraming } from "./input-product-framing";
 import { InputTileSize } from "./input-tile-size";
+import { SelectProcessingSpeed } from "./select-processing-speed";
 import LanguageSwitcher from "./language-switcher";
 import { translationAtom } from "@/atoms/translations-atom";
 import { ImageFormat } from "@/lib/valid-formats";
@@ -191,6 +193,8 @@ function SettingsTab({
 
       <InputCustomResolution />
 
+      <InputProductFraming />
+
       <InputCompression
         compression={compression}
         handleCompressionChange={handleCompressionChange}
@@ -207,6 +211,8 @@ function SettingsTab({
       <InputGpuId gpuId={gpuId} handleGpuIdChange={handleGpuIdChange} />
 
       <InputTileSize />
+
+      <SelectProcessingSpeed />
 
       {/* CUSTOM MODEL */}
       <CustomModelsFolderSelect

@@ -1,7 +1,7 @@
 import prepareNext from "electron-next";
 import { autoUpdater } from "electron-updater";
 import log from "electron-log";
-import { app, ipcMain, protocol } from "electron";
+import { app, ipcMain, protocol, shell } from "electron";
 import { ELECTRON_COMMANDS } from "../common/electron-commands";
 import logit from "./utils/logit";
 import openFolder from "./commands/open-folder";
@@ -84,6 +84,14 @@ if (FEATURE_FLAGS.APP_STORE_BUILD) {
 ipcMain.on(ELECTRON_COMMANDS.STOP, stop);
 
 ipcMain.on(ELECTRON_COMMANDS.OPEN_FOLDER, openFolder);
+
+// Opens the folder holding main.log (Windows: %APPDATA%Upscayllogs).
+// The full log survives restarts, unlike the in-app log panel.
+ipcMain.on(ELECTRON_COMMANDS.OPEN_LOG_FOLDER, () => {
+  const logFile = log.transports.file.getFile().path;
+  logit("📂 Opening log folder: ", path.dirname(logFile));
+  shell.openPath(path.dirname(logFile));
+});
 
 ipcMain.handle(ELECTRON_COMMANDS.SELECT_FOLDER, selectFolder);
 

@@ -23,6 +23,10 @@ import decodePath from "../../common/decode-path";
 import getDirectoryFromPath from "../../common/get-directory-from-path";
 import { MODELS } from "../../common/models-list";
 import { copyMetadata } from "../utils/copy-metadata";
+import {
+  applyProductFraming,
+  isProductFramingEnabled,
+} from "../utils/product-framing";
 
 const doubleUpscayl = async (event, payload: DoubleUpscaylPayload) => {
   const mainWindow = getMainWindow();
@@ -72,6 +76,7 @@ const doubleUpscayl = async (event, payload: DoubleUpscaylPayload) => {
       gpuId,
       saveImageAs,
       tileSize,
+      processingSpeed: payload.processingSpeed,
     }),
     logit,
   );
@@ -130,6 +135,25 @@ const doubleUpscayl = async (event, payload: DoubleUpscaylPayload) => {
       logit("💯 Done upscaling");
 
       mainWindow.setProgressBar(-1);
+      if (isProductFramingEnabled(payload)) {
+        logit("🖼️ Applying minimum size / product fill...");
+        try {
+          const result = await applyProductFraming(outFile, payload);
+          logit("✅ Framing result: ", JSON.stringify(result));
+          if (result.warnings.length > 0) {
+            mainWindow.webContents.send(
+              ELECTRON_COMMANDS.UPSCAYL_WARNING,
+              result.warnings.join("\n"),
+            );
+          }
+        } catch (error) {
+          logit("❌ Error applying framing: ", error);
+          mainWindow.webContents.send(
+            ELECTRON_COMMANDS.UPSCAYL_WARNING,
+            `The image was upscayled, but the minimum size / product fill could not be applied: ${error}`,
+          );
+        }
+      }
       if (payload.copyMetadata) {
         logit("🏷️ Copying metadata...");
         try {
@@ -209,6 +233,7 @@ const doubleUpscayl = async (event, payload: DoubleUpscaylPayload) => {
           customWidth,
           compression,
           tileSize,
+          processingSpeed: payload.processingSpeed,
           ttaMode,
         }),
         logit,

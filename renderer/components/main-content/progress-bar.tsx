@@ -1,7 +1,8 @@
-import React, { useEffect } from "react";
+import React from "react";
 import UpscaylSVGLogo from "@/components/icons/upscayl-logo-svg";
 import { useAtomValue } from "jotai";
 import { translationAtom } from "@/atoms/translations-atom";
+import { batchCountAtom } from "@/atoms/user-settings-atom";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import useLogger from "../hooks/use-logger";
 
@@ -16,17 +17,11 @@ function ProgressBar({
   batchMode: boolean;
   resetImagePaths: () => void;
 }) {
-  const [batchProgress, setBatchProgress] = React.useState(0);
+  // Counted in the main process from each "Successful" line, so it can't
+  // miss images the way watching the progress text did.
+  const batchCount = useAtomValue(batchCountAtom);
   const t = useAtomValue(translationAtom);
   const logit = useLogger();
-
-  useEffect(() => {
-    const progressString = progress.trim().replace(/\n/g, "");
-    // Remove trailing and leading spaces
-    if (progressString.includes("Successful")) {
-      setBatchProgress((prev) => prev + 1);
-    }
-  }, [progress]);
 
   const stopHandler = () => {
     window.electron.send(ELECTRON_COMMANDS.STOP);
@@ -55,7 +50,7 @@ function ProgressBar({
 
         <p className="rounded-full px-2 pb-2 font-bold">
           {batchMode &&
-            `${t("APP.PROGRESS_BAR.BATCH_UPSCAYL_IN_PROGRESS_TITLE")} ${batchProgress}`}
+            `${t("APP.PROGRESS_BAR.BATCH_UPSCAYL_IN_PROGRESS_TITLE")} ${batchCount.done}${batchCount.total > 0 ? ` / ${batchCount.total}` : ""}`}
         </p>
 
         <div className="flex flex-col items-center gap-1">

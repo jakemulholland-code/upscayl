@@ -3,9 +3,14 @@ import { tileSizeAtom } from "@/atoms/user-settings-atom";
 import { useAtom, useAtomValue } from "jotai";
 import React from "react";
 
+// upscayl-bin rejects anything below this ("Invalid tile size!").
+const MIN_TILE_SIZE = 32;
+
 export function InputTileSize() {
   const [tileSize, setTileSize] = useAtom(tileSizeAtom);
   const t = useAtomValue(translationAtom);
+
+  const tooSmall = !!tileSize && tileSize > 0 && tileSize < MIN_TILE_SIZE;
 
   return (
     <div>
@@ -21,19 +26,23 @@ export function InputTileSize() {
       <div className="mt-2 flex items-center gap-2">
         <input
           type="number"
-          value={tileSize}
+          min={0}
+          value={tileSize ?? ""}
           onChange={(e) => {
-            if (e.currentTarget.value === "") {
-              setTileSize(null);
-              localStorage.removeItem("customWidth");
-              return;
-            }
-            setTileSize(parseInt(e.currentTarget.value));
+            const value = parseInt(e.currentTarget.value);
+            // Empty or invalid = auto. (This used to also delete the
+            // unrelated "customWidth" setting from storage.)
+            setTileSize(Number.isNaN(value) || value <= 0 ? null : value);
           }}
           placeholder="0 = Auto"
           className="input input-primary [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
       </div>
+      {tooSmall && (
+        <p className="mt-1 text-xs text-warning">
+          {t("SETTINGS.CUSTOM_TILE_SIZE.TOO_SMALL")}
+        </p>
+      )}
     </div>
   );
 }

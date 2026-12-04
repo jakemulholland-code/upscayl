@@ -7,6 +7,7 @@ import {
   batchModeAtom,
   savedOutputPathAtom,
   progressAtom,
+  batchCountAtom,
   rememberOutputFolderAtom,
   userStatsAtom,
 } from "../atoms/user-settings-atom";
@@ -45,6 +46,7 @@ const Home = () => {
   const [batchFolderPath, setBatchFolderPath] = useState("");
   const [upscaledBatchFolderPath, setUpscaledBatchFolderPath] = useState("");
   const setProgress = useSetAtom(progressAtom);
+  const setBatchCount = useSetAtom(batchCountAtom);
   const [doubleUpscaylCounter, setDoubleUpscaylCounter] = useState(0);
   const setModelIds = useSetAtom(customModelIdsAtom);
   const setUserStats = useSetAtom(userStatsAtom);
@@ -216,14 +218,21 @@ const Home = () => {
     window.electron.on(
       ELECTRON_COMMANDS.FOLDER_UPSCAYL_PROGRESS,
       (_, data: string) => {
-        if (data.includes("Successful")) {
-          setProgress(t("APP.PROGRESS.SUCCESS_TITLE"));
-        }
         if (data.length > 0 && data.length < 10) {
+          // Percentage lines: show them, but don't log them. There are
+          // dozens per image, which flooded the log on large batches.
           setProgress(data);
+          return;
         }
         handleErrors(data);
         logit(`🚧 FOLDER_UPSCAYL_PROGRESS: `, data);
+      },
+    );
+    // FOLDER UPSCAYL COUNT
+    window.electron.on(
+      ELECTRON_COMMANDS.FOLDER_UPSCAYL_COUNT,
+      (_, data: { done: number; total: number }) => {
+        setBatchCount(data);
       },
     );
     // DOUBLE UPSCAYL PROGRESS
@@ -303,6 +312,33 @@ const Home = () => {
 
   // LOADING STATE
   useEffect(() => {
+    // Log which settings were found in storage at startup. If a setting
+    // shows as "(default)" here after you changed it, it was not saved.
+    try {
+      const keys = [
+        "selectedModelId",
+        "scale",
+        "saveImageAs",
+        "compression",
+        "gpuId",
+        "tileSize",
+        "processingSpeed",
+        "ttaMode",
+        "useCustomWidth",
+        "customWidth",
+        "savedOutputPath",
+        "rememberOutputFolder",
+      ];
+      const stored = Object.fromEntries(
+        keys.map((key) => [key, localStorage.getItem(key) ?? "(default)"]),
+      );
+      logit(
+        `⚙️ Saved settings loaded (${window.location.protocol}//): `,
+        JSON.stringify(stored),
+      );
+    } catch (error) {
+      logit("⚠️ Could not read saved settings: ", error);
+    }
     setIsLoading(false);
   }, []);
 

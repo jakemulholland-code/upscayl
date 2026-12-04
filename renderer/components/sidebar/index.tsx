@@ -12,7 +12,10 @@ import {
   scaleAtom,
   customWidthAtom,
   useCustomWidthAtom,
+  minDimensionAtom,
+  productFillPercentAtom,
   tileSizeAtom,
+  processingSpeedAtom,
   showSidebarAtom,
   selectedModelIdAtom,
   doubleUpscaylAtom,
@@ -91,12 +94,36 @@ const Sidebar = ({
   const customWidth = useAtomValue(customWidthAtom);
   const useCustomWidth = useAtomValue(useCustomWidthAtom);
   const tileSize = useAtomValue(tileSizeAtom);
+  const processingSpeed = useAtomValue(processingSpeedAtom);
   const [showSidebar, setShowSidebar] = useAtom(showSidebarAtom);
   const setUserStats = useSetAtom(userStatsAtom);
   const ttaMode = useAtomValue(ttaModeAtom);
   const [copyMetadata] = useAtom(copyMetadataAtom);
+  const minDimension = useAtomValue(minDimensionAtom);
+  const productFillPercent = useAtomValue(productFillPercentAtom);
 
   const upscaylHandler = async () => {
+    // Snapshot of the settings used for this run, so the log shows exactly
+    // what was applied (useful when a setting seems not to have stuck).
+    logit(
+      "⚙️ Settings for this run: ",
+      JSON.stringify({
+        model: selectedModelId,
+        scale,
+        saveImageAs,
+        compression,
+        gpuId: gpuId || "auto",
+        tileSize: tileSize || "auto",
+        processingSpeed,
+        ttaMode,
+        useCustomWidth,
+        customWidth,
+        doubleUpscayl,
+        batchMode,
+        minDimension,
+        productFillPercent,
+      }),
+    );
     logit("🔄 Resetting Upscaled Image Path");
     setUpscaledImagePath("");
     setUpscaledBatchFolderPath("");
@@ -118,8 +145,11 @@ const Sidebar = ({
             customWidth: customWidth > 0 ? customWidth.toString() : null,
             useCustomWidth,
             tileSize,
+            processingSpeed,
             ttaMode,
             copyMetadata,
+            minDimension,
+            productFillPercent,
           },
         );
         setUserStats((prev) => ({
@@ -147,8 +177,11 @@ const Sidebar = ({
             customWidth: customWidth > 0 ? customWidth.toString() : null,
             useCustomWidth,
             tileSize,
+            processingSpeed,
             ttaMode,
             copyMetadata,
+            minDimension,
+            productFillPercent,
           },
         );
         setUserStats((prev) => ({
@@ -173,8 +206,11 @@ const Sidebar = ({
           customWidth: customWidth > 0 ? customWidth.toString() : null,
           useCustomWidth,
           tileSize,
+          processingSpeed,
           ttaMode,
           copyMetadata,
+          minDimension,
+          productFillPercent,
         });
         setUserStats((prev) => ({
           ...prev,

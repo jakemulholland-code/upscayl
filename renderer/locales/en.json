@@ -13,7 +13,9 @@
   },
   "SETTINGS": {
     "TITLE": "Settings",
-    "CHANGE_LANGUAGE": { "TITLE": "Change Language" },
+    "CHANGE_LANGUAGE": {
+      "TITLE": "Change Language"
+    },
     "IMAGE_COMPRESSION": {
       "TITLE": "Image Compression",
       "DESCRIPTION": "PNG compression is lossless, so it might not reduce the file size significantly and higher compression values might affect the performance. JPG and WebP compression is lossy."
@@ -61,7 +63,8 @@
     "LOG_AREA": {
       "ON_COPY": "COPIED ✅",
       "BUTTON_TITLE": "COPY LOGS 📋",
-      "NO_LOGS": "No logs to show"
+      "NO_LOGS": "No logs to show",
+      "OPEN_FOLDER": "OPEN LOG FOLDER 📂"
     },
     "OVERWRITE_TOGGLE": {
       "TITLE": "OVERWRITE PREVIOUS UPSCALE",
@@ -91,7 +94,21 @@
     },
     "CUSTOM_TILE_SIZE": {
       "TITLE": "CUSTOM TILE SIZE",
-      "DESCRIPTION": "Use a custom tile size for segmenting the image. This can help process images faster by reducing the number of tiles generated."
+      "DESCRIPTION": "Use a custom tile size for segmenting the image. This can help process images faster by reducing the number of tiles generated.",
+      "TOO_SMALL": "Tile size must be 0 (auto) or at least 32. Smaller values will be raised to 32."
+    },
+    "PRODUCT_FRAMING": {
+      "MIN_SIZE_TITLE": "MINIMUM OUTPUT SIZE",
+      "MIN_SIZE_DESCRIPTION": "Makes sure every output is at least this many pixels wide AND tall. If the upscale comes out smaller, it is enlarged to fit (a higher scale gives sharper results).",
+      "FILL_TITLE": "PRODUCT FILL",
+      "FILL_DESCRIPTION": "For product photos on a plain or transparent background. Trims the empty space around the product and places it on a square canvas so its longest side fills at least this % of the image. Images without a plain background are left as they are."
+    },
+    "PROCESSING_SPEED": {
+      "TITLE": "PROCESSING SPEED",
+      "DESCRIPTION": "How many images Upscayl processes on your GPU at the same time. If you see blocky artifacts or corrupted patches (common on Intel and integrated GPUs), choose Safe. Safe is slower but processes one image at a time.",
+      "FAST": "Fast",
+      "BALANCED": "Balanced",
+      "SAFE": "Safe (slowest)"
     },
     "TURN_OFF_NOTIFICATIONS": {
       "TITLE": "TURN OFF NOTIFICATIONS",

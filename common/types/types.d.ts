@@ -13,8 +13,13 @@ export type ImageUpscaylPayload = {
   customWidth: string;
   useCustomWidth: boolean;
   tileSize: number;
+  processingSpeed?: "fast" | "balanced" | "safe";
   ttaMode: boolean;
   copyMetadata: boolean;
+  /** Smallest allowed output width and height in px (0 = off). */
+  minDimension?: number;
+  /** Product fill % along its longest side on a square canvas (0 = off). */
+  productFillPercent?: number;
 };
 
 export type DoubleUpscaylPayload = {
@@ -32,8 +37,13 @@ export type DoubleUpscaylPayload = {
   customWidth: string;
   useCustomWidth: boolean;
   tileSize: number;
+  processingSpeed?: "fast" | "balanced" | "safe";
   ttaMode: boolean;
   copyMetadata: boolean;
+  /** Smallest allowed output width and height in px (0 = off). */
+  minDimension?: number;
+  /** Product fill % along its longest side on a square canvas (0 = off). */
+  productFillPercent?: number;
 };
 
 export type BatchUpscaylPayload = {
@@ -48,6 +58,11 @@ export type BatchUpscaylPayload = {
   customWidth: string;
   useCustomWidth: boolean;
   tileSize: number;
+  processingSpeed?: "fast" | "balanced" | "safe";
   ttaMode: boolean;
   copyMetadata: boolean;
+  /** Smallest allowed output width and height in px (0 = off). */
+  minDimension?: number;
+  /** Product fill % along its longest side on a square canvas (0 = off). */
+  productFillPercent?: number;
 };

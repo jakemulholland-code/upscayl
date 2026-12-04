@@ -34,6 +34,11 @@ export const savedOutputPathAtom = atomWithStorage<string | null>(
 
 export const progressAtom = atom<string>("");
 
+export const batchCountAtom = atom<{ done: number; total: number }>({
+  done: 0,
+  total: 0,
+});
+
 export const rememberOutputFolderAtom = atomWithStorage<boolean>(
   "rememberOutputFolder",
   false,
@@ -75,6 +80,27 @@ export const useCustomWidthAtom = atomWithStorage<boolean>(
 );
 
 export const tileSizeAtom = atomWithStorage<number | null>("tileSize", null);
+
+/**
+ * How many images/tiles upscayl-bin runs on the GPU at once.
+ * "fast" = upscayl-bin default; "safe" = one at a time (slower, but avoids
+ * tile corruption/artifacts on some GPUs).
+ */
+export const processingSpeedAtom = atomWithStorage<
+  "fast" | "balanced" | "safe"
+>("processingSpeed", "fast");
+
+/** Smallest allowed output width and height in px. 0 = off. */
+export const minDimensionAtom = atomWithStorage<number>("minDimension", 0);
+
+/**
+ * How much of the image the product should fill (%, along its longest side,
+ * on a square canvas). 0 = off.
+ */
+export const productFillPercentAtom = atomWithStorage<number>(
+  "productFillPercent",
+  0,
+);
 
 // CLIENT SIDE ONLY
 export const showSidebarAtom = atomWithStorage("showSidebar", true);
