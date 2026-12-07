@@ -22,6 +22,15 @@ import settings from "electron-settings";
 import pasteImage from "./commands/paste-image";
 import convertImage from "./commands/convert-image";
 import { detectText } from "./utils/detect-text";
+import {
+  findCandidates,
+  localAiStatus,
+  matchCsv,
+  showSearchWindow,
+  selectCsv,
+  startLocalAi,
+  useCandidate,
+} from "./commands/better-images";
 import path from "path";
 import {
   getResults,
@@ -133,6 +142,13 @@ ipcMain.on(ELECTRON_COMMANDS.DOUBLE_UPSCAYL, doubleUpscayl);
 ipcMain.on(ELECTRON_COMMANDS.PASTE_IMAGE, pasteImage);
 
 ipcMain.handle(ELECTRON_COMMANDS.CONVERT_IMAGE, convertImage);
+ipcMain.handle(ELECTRON_COMMANDS.SELECT_CSV, selectCsv);
+ipcMain.handle(ELECTRON_COMMANDS.CSV_MATCH, matchCsv);
+ipcMain.handle(ELECTRON_COMMANDS.FIND_CANDIDATES, findCandidates);
+ipcMain.handle(ELECTRON_COMMANDS.USE_CANDIDATE, useCandidate);
+ipcMain.handle(ELECTRON_COMMANDS.LOCAL_AI_STATUS, localAiStatus);
+ipcMain.handle(ELECTRON_COMMANDS.START_LOCAL_AI, startLocalAi);
+ipcMain.handle(ELECTRON_COMMANDS.SHOW_SEARCH_WINDOW, showSearchWindow);
 ipcMain.handle(
   ELECTRON_COMMANDS.DETECT_TEXT,
   async (_event, imagePath: string) => {

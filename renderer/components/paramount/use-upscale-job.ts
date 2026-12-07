@@ -81,6 +81,8 @@ export function useUpscaleJob() {
   const messagesRef = useRef<string[]>([]);
   const modeRef = useRef<"images" | "folder" | null>(null);
   const masksRef = useRef<Record<string, string>>({});
+  /** Original image path -> higher-res image to process instead. */
+  const replacementsRef = useRef<Record<string, string>>({});
 
   const setModelIds = useSetAtom(customModelIdsAtom);
 
@@ -254,7 +256,7 @@ export function useUpscaleJob() {
           pendingRef.current = resolve;
           const payload: ImageUpscaylPayload = {
             ...basePayload(),
-            imagePath: image,
+            imagePath: replacementsRef.current[image] ?? image,
             outputPath: outputFor(getDirectoryFromPath(image)),
             overwrite: settings.overwrite,
             removeAreaMask: masksRef.current[image],
@@ -304,7 +306,7 @@ export function useUpscaleJob() {
       });
       const result: { output: string | null; error?: string } =
         await window.electron.invoke(ELECTRON_COMMANDS.CONVERT_IMAGE, {
-          imagePath: image,
+          imagePath: replacementsRef.current[image] ?? image,
           outputPath: outputFor(getDirectoryFromPath(image)),
           saveImageAs: base.saveImageAs,
           compression: base.compression,
@@ -381,8 +383,10 @@ export function useUpscaleJob() {
   const run = async (
     inputs: ResolvedInputs,
     masks: Record<string, string> = {},
+    replacements: Record<string, string> = {},
   ): Promise<JobOutcome> => {
     masksRef.current = masks;
+    replacementsRef.current = replacements;
     stopRef.current = false;
     messagesRef.current = [];
     setRunning(true);
@@ -401,8 +405,10 @@ export function useUpscaleJob() {
       } else if (
         inputs.folders.length === 1 &&
         inputs.images.length === 0 &&
-        // The folder upscaler can't remove areas; go image by image then.
-        Object.keys(masks).length === 0
+        // The folder upscaler can't remove areas or swap in higher-res
+        // images; go image by image then.
+        Object.keys(masks).length === 0 &&
+        Object.keys(replacements).length === 0
       ) {
         outcome = await runFolder(inputs.folders[0].path);
       } else {

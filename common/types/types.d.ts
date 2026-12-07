@@ -128,3 +128,45 @@ export type ResultItem = {
   status: "ok" | "warning" | "failed";
   notes: string[];
 };
+
+/** One product from an attached CSV (a product feed or download log). */
+export type ProductRow = {
+  sku: string;
+  title: string;
+  imageUrl: string;
+  productUrl: string;
+};
+
+/** An attached CSV matched against the images in the job. */
+export type CsvMatchResult = {
+  csvName: string;
+  rowCount: number;
+  /** Which CSV columns were used, for display. */
+  columns: { sku?: string; title?: string; imageUrl?: string; productUrl?: string };
+  /** Image path -> its product row. */
+  matches: Record<string, ProductRow>;
+  error?: string;
+};
+
+/** A larger version of a product image found online. */
+export type ImageCandidate = {
+  url: string;
+  width: number;
+  height: number;
+  /** Site the image came from. */
+  host: string;
+  /** Small JPEG data URL for the picker. */
+  thumb: string;
+  /** "lens" (reverse image search) or "title" (search by product title). */
+  via: "lens" | "title";
+  /** The local AI's verdict, when LM Studio is running. */
+  ai?: { same: boolean; confidence: number; note: string };
+};
+
+export type FindCandidatesResult = {
+  candidates: ImageCandidate[];
+  original: { width: number; height: number };
+  /** Whether candidates were checked by the local AI. */
+  aiChecked: boolean;
+  error?: string;
+};

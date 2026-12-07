@@ -40,11 +40,14 @@ const padded = (box: Box, w: number, h: number) => {
 export function RemoveAreaEditor({
   images,
   masks,
+  replacements = {},
   onChange,
   onClose,
 }: {
   images: string[];
   masks: Record<string, string>;
+  /** Higher-res images swapped in for originals; shown instead of them. */
+  replacements?: Record<string, string>;
   onChange: (masks: Record<string, string>) => void;
   onClose: () => void;
 }) {
@@ -71,6 +74,8 @@ export function RemoveAreaEditor({
   masksRef.current = masks;
 
   const image = images[index];
+  /** The file actually processed: a swapped-in higher-res image, if any. */
+  const shown = replacements[image] ?? image;
   const markedCount = images.filter((i) => masks[i]).length;
 
   // Load the image's saved mask (if any) into the canvas when it's shown.
@@ -100,20 +105,20 @@ export function RemoveAreaEditor({
 
   // Look for text (wordmarks, labels) in each image as it's shown.
   useEffect(() => {
-    if (image in suggestions) return;
-    setSuggestions((s) => ({ ...s, [image]: null }));
+    if (shown in suggestions) return;
+    setSuggestions((s) => ({ ...s, [shown]: null }));
     setDetectError("");
     window.electron
-      .invoke(ELECTRON_COMMANDS.DETECT_TEXT, image)
+      .invoke(ELECTRON_COMMANDS.DETECT_TEXT, shown)
       .then((result: { boxes: Box[]; error?: string }) => {
-        setSuggestions((s) => ({ ...s, [image]: result.boxes }));
+        setSuggestions((s) => ({ ...s, [shown]: result.boxes }));
         if (result.error) setDetectError(result.error);
       })
       .catch((error: unknown) => {
-        setSuggestions((s) => ({ ...s, [image]: [] }));
+        setSuggestions((s) => ({ ...s, [shown]: [] }));
         setDetectError(String(error));
       });
-  }, [image]);
+  }, [shown]);
 
   const save = useCallback(() => {
     const canvas = canvasRef.current;
@@ -254,7 +259,7 @@ export function RemoveAreaEditor({
     save();
   };
 
-  const current = suggestions[image];
+  const current = suggestions[shown];
   // Re-check marks whenever the canvas changes.
   const marked = React.useMemo(
     () => (current ?? []).map(isMarked),
@@ -379,9 +384,9 @@ export function RemoveAreaEditor({
       <div className="flex min-h-0 flex-1 items-center justify-center p-6">
         <div className="relative max-h-full max-w-full">
           <img
-            key={image}
+            key={shown}
             ref={imgRef}
-            src={"file:///" + sanitizePath(image)}
+            src={"file:///" + sanitizePath(shown)}
             onLoad={onImageLoad}
             draggable={false}
             alt=""

@@ -6,6 +6,8 @@ import {
   CheckIcon,
   ChevronDownIcon,
   EraserIcon,
+  FileSpreadsheetIcon,
+  SearchIcon,
   FolderIcon,
   ImageUpIcon,
   LayersIcon,
@@ -13,7 +15,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
-import { ResolvedInputs } from "@common/types/types";
+import { CsvMatchResult, ResolvedInputs } from "@common/types/types";
 import {
   merchantLimitsAtom,
   minDimensionAtom,
@@ -103,7 +105,19 @@ export function StartScreen({
   onOpenSettings,
   markedCount,
   onRemoveLogos,
+  csv,
+  onCsv,
+  onRemoveCsv,
+  replacedCount,
+  onFindImages,
 }: {
+  /** The attached product CSV, matched to the images. */
+  csv: CsvMatchResult | null;
+  onCsv: (path: string, images?: string[]) => Promise<CsvMatchResult>;
+  onRemoveCsv: () => void;
+  /** How many images have a higher-res version swapped in. */
+  replacedCount: number;
+  onFindImages: () => void;
   onOpenSettings: () => void;
   /** How many images have areas marked for removal. */
   markedCount: number;
@@ -136,11 +150,38 @@ export function StartScreen({
   const total = countImages(inputs);
   const productReady = minDimension > 0 || productFill > 0;
 
+  const attach = async (csvPath: string, images?: string[]) => {
+    const match = await onCsv(csvPath, images);
+    const matched = Object.keys(match.matches).length;
+    if (match.error || matched === 0) {
+      toast({
+        title: match.error ? "Couldn't read the CSV" : "No images matched the CSV",
+        description:
+          match.error ??
+          "Images are matched by file name: the SKU, or the name of the image URL's file.",
+      });
+    }
+  };
+
   const resolve = async (paths: string[]) => {
     if (paths.length === 0) return;
+    // A product CSV can be dropped with the images, or on its own later.
+    const csvPath = paths.find((p) => p.toLowerCase().endsWith(".csv"));
+    const others = paths.filter((p) => !p.toLowerCase().endsWith(".csv"));
+    if (others.length === 0 && csvPath) {
+      if (total === 0) {
+        toast({
+          title: "Add the images too",
+          description: "Drop the images (or their folder) with the CSV.",
+        });
+        return;
+      }
+      await attach(csvPath);
+      return;
+    }
     const resolved: ResolvedInputs = await window.electron.invoke(
       ELECTRON_COMMANDS.RESOLVE_INPUTS,
-      paths,
+      others,
     );
     if (countImages(resolved) === 0) {
       toast({
@@ -150,6 +191,19 @@ export function StartScreen({
       return;
     }
     setInputs(resolved);
+    if (csvPath) {
+      await attach(csvPath, [
+        ...resolved.images,
+        ...resolved.folders.flatMap((folder) => folder.images),
+      ]);
+    }
+  };
+
+  const chooseCsv = async () => {
+    const csvPath: string | null = await window.electron.invoke(
+      ELECTRON_COMMANDS.SELECT_CSV,
+    );
+    if (csvPath) await attach(csvPath);
   };
 
   const onDrop = (e: React.DragEvent) => {
@@ -273,7 +327,8 @@ export function StartScreen({
               </button>
             </p>
             <p className="mt-3 text-[0.66rem] text-pd-muted2">
-              PNG, JPG and WebP
+              PNG, JPG and WebP · drop the product CSV with them to look
+              for higher-res images
             </p>
           </>
         ) : (
@@ -316,6 +371,52 @@ export function StartScreen({
           </div>
         )}
       </div>
+
+      {/* PRODUCT CSV */}
+      {total > 0 && (
+        <div className="mt-3 flex w-full max-w-[560px] items-center gap-3 rounded-[20px] border border-pd-line bg-pd-card px-4 py-2.5 text-xs">
+          <FileSpreadsheetIcon className="h-4 w-4 shrink-0 text-pd-navy" />
+          {csv ? (
+            <>
+              <span className="min-w-0 flex-1 truncate text-pd-muted">
+                <span className="font-bold text-pd-ink">{csv.csvName}</span>
+                {" · "}
+                {Object.keys(csv.matches).length} of {total} images matched
+                {replacedCount > 0 && ` · ${replacedCount} higher-res`}
+              </span>
+              {!running && (
+                <>
+                  <button
+                    className="pd-btn-secondary py-1.5"
+                    onClick={onFindImages}
+                    disabled={Object.keys(csv.matches).length === 0}
+                  >
+                    <SearchIcon className="h-3.5 w-3.5" /> Find higher-res
+                  </button>
+                  <button
+                    className="text-pd-muted hover:text-pd-ink"
+                    onClick={onRemoveCsv}
+                    aria-label="Remove CSV"
+                  >
+                    <XIcon className="h-3.5 w-3.5" />
+                  </button>
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <span className="min-w-0 flex-1 text-pd-muted">
+                Attach the product CSV to look for higher-res images first.
+              </span>
+              {!running && (
+                <button className="pd-btn-secondary py-1.5" onClick={chooseCsv}>
+                  Attach CSV
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       {/* OPTIONS */}
       <div className="mt-4 flex max-w-[620px] flex-wrap justify-center gap-2">

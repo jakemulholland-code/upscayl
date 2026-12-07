@@ -39,6 +39,14 @@ const ELECTRON_COMMANDS = {
   CONVERT_IMAGE: "Convert or compress an image without upscaling",
   SET_THEME: "Set light, dark or system theme for the window",
   DETECT_TEXT: "Find text and wordmarks in an image to suggest for removal",
+  SELECT_CSV: "Choose a product CSV",
+  CSV_MATCH: "Match a product CSV's rows to images",
+  FIND_CANDIDATES: "Search for larger versions of a product image",
+  USE_CANDIDATE: "Save a chosen larger image to use instead",
+  LOCAL_AI_STATUS: "Check for a local vision model in LM Studio",
+  START_LOCAL_AI: "Start LM Studio's local server",
+  BETTER_IMAGES_STATUS: "Send image search progress from Main to Renderer",
+  SHOW_SEARCH_WINDOW: "Show the image search window",
 } as const;
 
 export { ELECTRON_COMMANDS };
