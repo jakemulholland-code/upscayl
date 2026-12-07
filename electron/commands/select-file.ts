@@ -23,11 +23,13 @@ const selectFile = async () => {
           "jpeg",
           "jfif",
           "webp",
+          "avif",
           "PNG",
           "JPG",
           "JPEG",
           "JFIF",
           "WEBP",
+          "AVIF",
         ],
       },
     ],
@@ -54,6 +56,8 @@ const selectFile = async () => {
         file.endsWith(".jpeg") ||
         file.endsWith(".jfif") ||
         file.endsWith(".webp") ||
+        file.endsWith(".avif") ||
+        file.endsWith(".AVIF") ||
         file.endsWith(".JPG") ||
         file.endsWith(".PNG") ||
         file.endsWith(".JPEG") ||
@@ -70,7 +74,7 @@ const selectFile = async () => {
         type: "error",
         title: "Invalid File",
         message:
-          "The selected file is not a valid image. Make sure you select a '.png', '.jpg', or '.webp' file.",
+          "The selected file is not a valid image. Make sure you select a '.png', '.jpg', '.webp' or '.avif' file.",
       };
       if (!mainWindow) return null;
       dialog.showMessageBoxSync(mainWindow, options);

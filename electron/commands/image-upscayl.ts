@@ -26,6 +26,7 @@ import {
   applyProductFraming,
   isProductFramingEnabled,
 } from "../utils/product-framing";
+import { prepareImage, PreparedImage } from "../utils/prepare-input";
 
 const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
   const mainWindow = getMainWindow();
@@ -104,10 +105,24 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
         tileSize,
       }),
     );
+    // upscayl-bin can't read some formats (AVIF): decode those to a temp PNG.
+    let prepared: PreparedImage;
+    try {
+      prepared = await prepareImage(
+        decodeURIComponent(inputDir) + slash + decodeURIComponent(fileNameWithExt),
+      );
+    } catch (error) {
+      logit("❌ Could not read image: ", error);
+      mainWindow.webContents.send(
+        ELECTRON_COMMANDS.UPSCAYL_ERROR,
+        `Could not read ${fileNameWithExt}: ${error}`,
+      );
+      return;
+    }
     const upscayl = spawnUpscayl(
       getSingleImageArguments({
-        inputDir: decodeURIComponent(inputDir),
-        fileNameWithExt: decodeURIComponent(fileNameWithExt),
+        inputDir: prepared.inputDir,
+        fileNameWithExt: prepared.fileNameWithExt,
         outFile,
         modelsPath: isDefaultModel
           ? modelsPath
@@ -158,6 +173,7 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
       return;
     };
     const onClose = async () => {
+      prepared.cleanup();
       if (!failed && !stopped) {
         logit("💯 Done upscaling");
         // Free up memory

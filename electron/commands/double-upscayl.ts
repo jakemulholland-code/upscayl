@@ -27,6 +27,7 @@ import {
   applyProductFraming,
   isProductFramingEnabled,
 } from "../utils/product-framing";
+import { prepareImage, PreparedImage } from "../utils/prepare-input";
 
 const doubleUpscayl = async (event, payload: DoubleUpscaylPayload) => {
   const mainWindow = getMainWindow();
@@ -61,11 +62,26 @@ const doubleUpscayl = async (event, payload: DoubleUpscaylPayload) => {
     "." +
     saveImageAs;
 
+  // upscayl-bin can't read some formats (AVIF): decode those to a temp PNG.
+  let prepared: PreparedImage;
+  try {
+    prepared = await prepareImage(
+      inputDir + slash + decodeURIComponent(fullfileName),
+    );
+  } catch (error) {
+    logit("❌ Could not read image: ", error);
+    mainWindow.webContents.send(
+      ELECTRON_COMMANDS.UPSCAYL_ERROR,
+      `Could not read ${fullfileName}: ${error}`,
+    );
+    return;
+  }
+
   // UPSCALE
   let upscayl = spawnUpscayl(
     getDoubleUpscaleArguments({
-      inputDir,
-      fullfileName: decodeURIComponent(fullfileName),
+      inputDir: prepared.inputDir,
+      fullfileName: prepared.fileNameWithExt,
       outFile,
       modelsPath: isDefaultModel
         ? modelsPath
@@ -217,6 +233,8 @@ const doubleUpscayl = async (event, payload: DoubleUpscaylPayload) => {
   };
 
   const onClose = (code) => {
+    // The second pass reads the first pass's output, not the input.
+    prepared.cleanup();
     // IF NOT FAILED
     if (!failed && !stopped) {
       // SPAWN A SECOND PASS

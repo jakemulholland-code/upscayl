@@ -21,8 +21,9 @@ import {
   FRAMING_EXTENSIONS,
   isProductFramingEnabled,
 } from "../utils/product-framing";
+import { INPUT_EXTENSIONS, prepareFolder } from "../utils/prepare-input";
 
-const BATCH_IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "jfif", "webp"];
+const BATCH_IMAGE_EXTENSIONS = INPUT_EXTENSIONS;
 
 const batchUpscayl = async (event, payload: BatchUpscaylPayload) => {
   const mainWindow = getMainWindow();
@@ -52,10 +53,24 @@ const batchUpscayl = async (event, payload: BatchUpscaylPayload) => {
 
   const isDefaultModel = model in MODELS;
 
+  // upscayl-bin can't read some formats (AVIF). If the folder has any, run
+  // on a temporary copy where those are decoded to PNG.
+  let staged: Awaited<ReturnType<typeof prepareFolder>>;
+  try {
+    staged = await prepareFolder(inputDir);
+  } catch (error) {
+    logit("❌ Could not prepare folder: ", error);
+    mainWindow.webContents.send(
+      ELECTRON_COMMANDS.UPSCAYL_ERROR,
+      `Could not read the images in ${inputDir}: ${error}`,
+    );
+    return;
+  }
+
   // UPSCALE
   const upscayl = spawnUpscayl(
     getBatchArguments({
-      inputDir,
+      inputDir: staged.inputDir,
       outputDir: outputFolderPath,
       modelsPath: isDefaultModel
         ? modelsPath
@@ -151,6 +166,7 @@ const batchUpscayl = async (event, payload: BatchUpscaylPayload) => {
     return;
   };
   const onClose = async (code: number | null, signal: string | null) => {
+    staged.cleanup();
     if (!mainWindow) return;
     if (lineBuffer.trim()) onLine(lineBuffer.trim());
     lineBuffer = "";

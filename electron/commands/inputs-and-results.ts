@@ -4,16 +4,16 @@ import sharp from "sharp";
 import { dialog, shell } from "electron";
 import logit from "../utils/logit";
 import { getFramingNotes } from "../utils/product-framing";
+import { INPUT_EXTENSIONS, isInputImage } from "../utils/prepare-input";
 import {
   GetResultsRequest,
   ResolvedInputs,
   ResultItem,
 } from "../../common/types/types";
 
-const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "jfif", "webp"];
+const IMAGE_EXTENSIONS = INPUT_EXTENSIONS;
 
-const isImage = (file: string) =>
-  IMAGE_EXTENSIONS.includes(path.extname(file).slice(1).toLowerCase());
+const isImage = isInputImage;
 
 const listImages = (folder: string) => {
   try {
