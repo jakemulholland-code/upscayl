@@ -38,6 +38,7 @@ const ELECTRON_COMMANDS = {
   PASTE_IMAGE_SAVE_ERROR: "Clipboard Image save failed",
   CONVERT_IMAGE: "Convert or compress an image without upscaling",
   SET_THEME: "Set light, dark or system theme for the window",
+  DETECT_TEXT: "Find text and wordmarks in an image to suggest for removal",
 } as const;
 
 export { ELECTRON_COMMANDS };

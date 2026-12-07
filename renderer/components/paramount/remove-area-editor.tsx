@@ -1,16 +1,36 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   EraserIcon,
+  Loader2Icon,
+  PlusIcon,
+  ScanTextIcon,
   Trash2Icon,
   Undo2Icon,
 } from "lucide-react";
 import { sanitizePath } from "@common/sanitize-path";
+import { ELECTRON_COMMANDS } from "@common/electron-commands";
+
+type Box = { x: number; y: number; width: number; height: number; score: number };
 
 const baseName = (p: string) => p.split(/[\\/]/).filter(Boolean).pop() ?? p;
 const MAX_UNDO = 15;
+
+/** A detected box grown a little, so marks cover anti-aliased edges. */
+const padded = (box: Box, w: number, h: number) => {
+  const pad = Math.max(4, Math.round(box.height * 0.25));
+  const x = Math.max(0, box.x - pad);
+  const y = Math.max(0, box.y - pad);
+  return {
+    x,
+    y,
+    width: Math.min(w, box.x + box.width + pad) - x,
+    height: Math.min(h, box.y + box.height + pad) - y,
+  };
+};
 
 /**
  * Full-screen editor for marking areas (logos, labels) to remove. The user
@@ -36,6 +56,11 @@ export function RemoveAreaEditor({
   const [canUndo, setCanUndo] = useState(false);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const [loaded, setLoaded] = useState(false);
+  /** Detected text per image path (null while detecting). */
+  const [suggestions, setSuggestions] = useState<Record<string, Box[] | null>>({});
+  const [detectError, setDetectError] = useState("");
+  /** Bumped on every canvas change, so marked suggestions are re-checked. */
+  const [version, setVersion] = useState(0);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -62,14 +87,33 @@ export function RemoveAreaEditor({
     const saved = masksRef.current[image];
     if (saved) {
       const maskImg = new Image();
-      maskImg.onload = () =>
+      maskImg.onload = () => {
         ctx.drawImage(maskImg, 0, 0, canvas.width, canvas.height);
+        setVersion((v) => v + 1);
+      };
       maskImg.src = saved;
     }
     setLoaded(true);
   };
 
   useEffect(() => setLoaded(false), [image]);
+
+  // Look for text (wordmarks, labels) in each image as it's shown.
+  useEffect(() => {
+    if (image in suggestions) return;
+    setSuggestions((s) => ({ ...s, [image]: null }));
+    setDetectError("");
+    window.electron
+      .invoke(ELECTRON_COMMANDS.DETECT_TEXT, image)
+      .then((result: { boxes: Box[]; error?: string }) => {
+        setSuggestions((s) => ({ ...s, [image]: result.boxes }));
+        if (result.error) setDetectError(result.error);
+      })
+      .catch((error: unknown) => {
+        setSuggestions((s) => ({ ...s, [image]: [] }));
+        setDetectError(String(error));
+      });
+  }, [image]);
 
   const save = useCallback(() => {
     const canvas = canvasRef.current;
@@ -87,6 +131,7 @@ export function RemoveAreaEditor({
     if (painted) next[image] = canvas.toDataURL("image/png");
     else delete next[image];
     onChange(next);
+    setVersion((v) => v + 1);
   }, [image, onChange]);
 
   /** Canvas pixels per screen pixel. */
@@ -165,6 +210,59 @@ export function RemoveAreaEditor({
     save();
   };
 
+  const pushUndo = () => {
+    const canvas = canvasRef.current!;
+    const ctx = canvas.getContext("2d")!;
+    undo.current.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    if (undo.current.length > MAX_UNDO) undo.current.shift();
+    setCanUndo(true);
+  };
+
+  /** Whether most of a suggestion is already painted. */
+  const isMarked = (box: Box) => {
+    const canvas = canvasRef.current;
+    if (!canvas || !loaded || canvas.width === 0) return false;
+    const r = padded(box, canvas.width, canvas.height);
+    if (r.width <= 0 || r.height <= 0) return false;
+    const data = canvas
+      .getContext("2d")!
+      .getImageData(r.x, r.y, r.width, r.height).data;
+    let painted = 0;
+    let total = 0;
+    for (let gy = 1; gy <= 3; gy++) {
+      for (let gx = 1; gx <= 5; gx++) {
+        const px = Math.floor((r.width * gx) / 6);
+        const py = Math.floor((r.height * gy) / 4);
+        total++;
+        if (data[(py * r.width + px) * 4 + 3] > 0) painted++;
+      }
+    }
+    return painted / total >= 0.8;
+  };
+
+  const paintBoxes = (boxes: Box[], on: boolean) => {
+    const canvas = canvasRef.current;
+    if (!canvas || !loaded || boxes.length === 0) return;
+    pushUndo();
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#ff2d55";
+    for (const box of boxes) {
+      const r = padded(box, canvas.width, canvas.height);
+      if (on) ctx.fillRect(r.x, r.y, r.width, r.height);
+      else ctx.clearRect(r.x, r.y, r.width, r.height);
+    }
+    save();
+  };
+
+  const current = suggestions[image];
+  // Re-check marks whenever the canvas changes.
+  const marked = React.useMemo(
+    () => (current ?? []).map(isMarked),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [current, version, loaded],
+  );
+  const unmarked = (current ?? []).filter((_, i) => !marked[i]);
+
   const go = (step: number) =>
     setIndex((i) => Math.min(images.length - 1, Math.max(0, i + step)));
 
@@ -223,6 +321,30 @@ export function RemoveAreaEditor({
           )}
         </p>
 
+        <span className="flex items-center gap-1.5 text-xs text-pd-muted">
+          <ScanTextIcon className="h-3.5 w-3.5" />
+          {current === null || current === undefined ? (
+            <>
+              <Loader2Icon className="h-3 w-3 animate-spin" /> Looking for text
+            </>
+          ) : detectError ? (
+            <span title={detectError}>Text detection failed</span>
+          ) : current.length === 0 ? (
+            "No text found"
+          ) : (
+            `${current.length} text area${current.length === 1 ? "" : "s"} found`
+          )}
+        </span>
+        {current && current.length > 0 && (
+          <button
+            className="pd-btn-secondary"
+            onClick={() => paintBoxes(unmarked, true)}
+            disabled={unmarked.length === 0}
+          >
+            <CheckIcon className="h-3.5 w-3.5" /> Mark all
+          </button>
+        )}
+
         <label className="flex items-center gap-2 text-xs text-pd-muted">
           Brush
           <input
@@ -275,6 +397,50 @@ export function RemoveAreaEditor({
             className="absolute inset-0 h-full w-full cursor-none opacity-50"
             style={{ touchAction: "none" }}
           />
+          {loaded &&
+            canvasRef.current &&
+            (current ?? []).map((box, i) => {
+              const canvas = canvasRef.current!;
+              const r = padded(box, canvas.width, canvas.height);
+              const style = {
+                left: `${(r.x / canvas.width) * 100}%`,
+                top: `${(r.y / canvas.height) * 100}%`,
+                width: `${(r.width / canvas.width) * 100}%`,
+                height: `${(r.height / canvas.height) * 100}%`,
+              };
+              return (
+                <React.Fragment key={i}>
+                  <div
+                    className={`pointer-events-none absolute rounded-[4px] border-2 ${
+                      marked[i]
+                        ? "border-transparent"
+                        : "border-dashed border-[#ffd400] shadow-[0_0_0_1px_rgba(0,0,0,0.5)]"
+                    }`}
+                    style={style}
+                  />
+                  <button
+                    className={`absolute flex -translate-y-full items-center gap-1 rounded-t-[6px] px-1.5 py-0.5 text-[0.66rem] font-bold shadow ${
+                      marked[i]
+                        ? "bg-[#ff2d55] text-white"
+                        : "bg-[#ffd400] text-black"
+                    }`}
+                    style={{ left: style.left, top: style.top }}
+                    onClick={() => paintBoxes([box], !marked[i])}
+                    title={marked[i] ? "Unmark this area" : "Mark this area for removal"}
+                  >
+                    {marked[i] ? (
+                      <>
+                        <CheckIcon className="h-3 w-3" /> Marked
+                      </>
+                    ) : (
+                      <>
+                        <PlusIcon className="h-3 w-3" /> Mark
+                      </>
+                    )}
+                  </button>
+                </React.Fragment>
+              );
+            })}
           {cursor && (
             <div
               className="pointer-events-none absolute rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,0.6)]"
@@ -290,8 +456,8 @@ export function RemoveAreaEditor({
       </div>
 
       <p className="pb-4 text-center text-xs text-pd-muted">
-        Paint over each logo or label. Marked areas are filled in with AI
-        before upscaling.
+        Paint over each logo or label, or click Mark on the text found
+        (yellow boxes). Marked areas are filled in with AI before upscaling.
         {markedCount > 0 &&
           ` ${markedCount} image${markedCount === 1 ? "" : "s"} marked.`}{" "}
         <span className="text-pd-muted2">

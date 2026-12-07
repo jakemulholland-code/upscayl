@@ -21,6 +21,7 @@ import { FEATURE_FLAGS } from "../common/feature-flags";
 import settings from "electron-settings";
 import pasteImage from "./commands/paste-image";
 import convertImage from "./commands/convert-image";
+import { detectText } from "./utils/detect-text";
 import path from "path";
 import {
   getResults,
@@ -132,6 +133,17 @@ ipcMain.on(ELECTRON_COMMANDS.DOUBLE_UPSCAYL, doubleUpscayl);
 ipcMain.on(ELECTRON_COMMANDS.PASTE_IMAGE, pasteImage);
 
 ipcMain.handle(ELECTRON_COMMANDS.CONVERT_IMAGE, convertImage);
+ipcMain.handle(
+  ELECTRON_COMMANDS.DETECT_TEXT,
+  async (_event, imagePath: string) => {
+    try {
+      return { boxes: await detectText(imagePath) };
+    } catch (error) {
+      log.error("❌ Text detection failed: ", error);
+      return { boxes: [], error: String(error) };
+    }
+  },
+);
 
 ipcMain.on(ELECTRON_COMMANDS.SET_THEME, (_event, mode: unknown) =>
   applyThemeMode(mode),

@@ -26,4 +26,9 @@ const inpaintModelPath = isDev
   ? resolve(join(appRootDir, "resources", "inpaint", "lama_fp32.onnx"))
   : resolve(join(dirname(appRootDir), "inpaint", "lama_fp32.onnx"));
 
-export { execPath, modelsPath, inpaintModelPath };
+/** PaddleOCR text detector used to suggest logos and labels to remove. */
+const textDetectionModelPath = isDev
+  ? resolve(join(appRootDir, "resources", "inpaint", "text_det.onnx"))
+  : resolve(join(dirname(appRootDir), "inpaint", "text_det.onnx"));
+
+export { execPath, modelsPath, inpaintModelPath, textDetectionModelPath };
