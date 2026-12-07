@@ -5,6 +5,7 @@ import {
   ArrowRightIcon,
   CheckIcon,
   ChevronDownIcon,
+  EraserIcon,
   FolderIcon,
   ImageUpIcon,
   LayersIcon,
@@ -100,8 +101,13 @@ export function StartScreen({
   running,
   progress,
   onOpenSettings,
+  markedCount,
+  onRemoveLogos,
 }: {
   onOpenSettings: () => void;
+  /** How many images have areas marked for removal. */
+  markedCount: number;
+  onRemoveLogos: () => void;
   inputs: ResolvedInputs;
   setInputs: (inputs: ResolvedInputs) => void;
   onRun: () => void;
@@ -287,6 +293,18 @@ export function StartScreen({
                 {selectionSummary().detail}
               </p>
             </div>
+            {!running && (
+              <button
+                className={`pd-btn-secondary ${markedCount > 0 ? "border-pd-navy" : ""}`}
+                onClick={onRemoveLogos}
+                title="Paint over logos to remove them before upscaling"
+              >
+                <EraserIcon className="h-3.5 w-3.5" />
+                {markedCount > 0
+                  ? `Logos marked (${markedCount})`
+                  : "Remove logos"}
+              </button>
+            )}
             {!running && (
               <button
                 className="pd-btn-secondary"

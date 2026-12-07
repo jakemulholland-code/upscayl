@@ -26,6 +26,8 @@ export type ImageUpscaylPayload = {
   merchantLimits?: boolean;
   /** Largest allowed width or height in px (0 = off). */
   maxLongestSide?: number;
+  /** PNG data URL whose opaque pixels mark areas (logos) to remove first. */
+  removeAreaMask?: string;
 };
 
 export type DoubleUpscaylPayload = {
@@ -98,6 +100,8 @@ export type ConvertImagePayload = {
   merchantLimits?: boolean;
   maxLongestSide?: number;
   copyMetadata?: boolean;
+  /** PNG data URL whose opaque pixels mark areas (logos) to remove first. */
+  removeAreaMask?: string;
 };
 
 /** What the user dropped or picked, sorted into images and folders. */

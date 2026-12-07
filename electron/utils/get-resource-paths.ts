@@ -21,4 +21,9 @@ const modelsPath = isDev
   ? resolve(join(appRootDir, "resources", "models"))
   : resolve(join(dirname(appRootDir), "models"));
 
-export { execPath, modelsPath };
+/** The LaMa model used to remove marked areas (logos) before upscaling. */
+const inpaintModelPath = isDev
+  ? resolve(join(appRootDir, "resources", "inpaint", "lama_fp32.onnx"))
+  : resolve(join(dirname(appRootDir), "inpaint", "lama_fp32.onnx"));
+
+export { execPath, modelsPath, inpaintModelPath };

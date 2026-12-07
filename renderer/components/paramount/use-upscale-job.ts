@@ -80,6 +80,7 @@ export function useUpscaleJob() {
   const stopRef = useRef(false);
   const messagesRef = useRef<string[]>([]);
   const modeRef = useRef<"images" | "folder" | null>(null);
+  const masksRef = useRef<Record<string, string>>({});
 
   const setModelIds = useSetAtom(customModelIdsAtom);
 
@@ -244,7 +245,9 @@ export function useUpscaleJob() {
         done: i,
         total: images.length,
         percent: "",
-        current: fileName(image),
+        current: masksRef.current[image]
+          ? `${fileName(image)} · removing marked areas first`
+          : fileName(image),
       });
       const result = await new Promise<{ output: string | null; error?: string }>(
         (resolve) => {
@@ -254,6 +257,7 @@ export function useUpscaleJob() {
             imagePath: image,
             outputPath: outputFor(getDirectoryFromPath(image)),
             overwrite: settings.overwrite,
+            removeAreaMask: masksRef.current[image],
           } as ImageUpscaylPayload;
           window.electron.send<ImageUpscaylPayload>(
             ELECTRON_COMMANDS.UPSCAYL,
@@ -294,7 +298,9 @@ export function useUpscaleJob() {
         done: i,
         total: images.length,
         percent: "",
-        current: fileName(image),
+        current: masksRef.current[image]
+          ? `${fileName(image)} · removing marked areas first`
+          : fileName(image),
       });
       const result: { output: string | null; error?: string } =
         await window.electron.invoke(ELECTRON_COMMANDS.CONVERT_IMAGE, {
@@ -309,6 +315,7 @@ export function useUpscaleJob() {
           padToSquare: base.padToSquare,
           maxLongestSide: base.maxLongestSide,
           copyMetadata: settings.copyMetadata,
+          removeAreaMask: masksRef.current[image],
         } as ConvertImagePayload);
       if (result.error) {
         messagesRef.current.push(`${fileName(image)}: ${result.error}`);
@@ -367,7 +374,15 @@ export function useUpscaleJob() {
     return { items, outputFolders: [outputFolder] };
   };
 
-  const run = async (inputs: ResolvedInputs): Promise<JobOutcome> => {
+  /**
+   * Runs the job. `masks` maps image paths to PNG data URLs marking areas
+   * (logos) to remove before each image is processed.
+   */
+  const run = async (
+    inputs: ResolvedInputs,
+    masks: Record<string, string> = {},
+  ): Promise<JobOutcome> => {
+    masksRef.current = masks;
     stopRef.current = false;
     messagesRef.current = [];
     setRunning(true);
@@ -383,7 +398,12 @@ export function useUpscaleJob() {
       ];
       if (!settings.upscale) {
         outcome = await runConvert(allImages());
-      } else if (inputs.folders.length === 1 && inputs.images.length === 0) {
+      } else if (
+        inputs.folders.length === 1 &&
+        inputs.images.length === 0 &&
+        // The folder upscaler can't remove areas; go image by image then.
+        Object.keys(masks).length === 0
+      ) {
         outcome = await runFolder(inputs.folders[0].path);
       } else {
         // Several folders, or a mix: expand folders into their images.

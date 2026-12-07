@@ -78,7 +78,8 @@
     "asar": true,
     "asarUnpack": [
       "**/node_modules/sharp/**/*",
-      "**/node_modules/@img/**/*"
+      "**/node_modules/@img/**/*",
+      "**/node_modules/onnxruntime-node/**/*"
     ],
     "extraFiles": [
       {
@@ -91,6 +92,13 @@
       {
         "from": "resources/models",
         "to": "resources/models",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "resources/inpaint",
+        "to": "resources/inpaint",
         "filter": [
           "**/*"
         ]
@@ -186,7 +194,12 @@
         "nsis",
         "zip"
       ],
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "files": [
+        "!**/node_modules/onnxruntime-node/bin/napi-v6/darwin/**",
+        "!**/node_modules/onnxruntime-node/bin/napi-v6/linux/**",
+        "!**/node_modules/onnxruntime-node/bin/napi-v6/win32/arm64/**"
+      ]
     },
     "nsis": {
       "allowToChangeInstallationDirectory": true,
@@ -247,6 +260,7 @@
     "gray-matter": "^4.0.3",
     "jotai": "^2.11.0",
     "lucide-react": "^0.469.0",
+    "onnxruntime-node": "^1.31.1",
     "posthog-js": "^1.203.2",
     "react-compare-slider": "^3.1.0",
     "react-markdown": "^9.0.1",

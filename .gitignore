@@ -58,3 +58,6 @@ dockerfile
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# LaMa model for logo removal (208 MB, from huggingface.co/Carve/LaMa-ONNX)
+/resources/inpaint/*.onnx

@@ -13,6 +13,7 @@ import { ResultsGallery } from "@/components/paramount/results-gallery";
 import { SettingsScreen } from "@/components/paramount/settings-screen";
 import { ParamountMark } from "@/components/paramount/paramount-logo";
 import { JobOutcome, useUpscaleJob } from "@/components/paramount/use-upscale-job";
+import { RemoveAreaEditor } from "@/components/paramount/remove-area-editor";
 
 type View = "start" | "results";
 
@@ -27,6 +28,20 @@ const Home = () => {
   const [showSettings, setShowSettings] = useState(false);
   const [inputs, setInputs] = useState<ResolvedInputs>(EMPTY_INPUTS);
   const [outcome, setOutcome] = useState<JobOutcome | null>(null);
+  /** Areas (logos) to remove, per image path, as PNG data URLs. */
+  const [masks, setMasks] = useState<Record<string, string>>({});
+  const [editingMasks, setEditingMasks] = useState(false);
+
+  const allImages = [
+    ...inputs.images,
+    ...inputs.folders.flatMap((folder) => folder.images),
+  ];
+
+  // New inputs start with nothing marked.
+  const changeInputs = (next: ResolvedInputs) => {
+    setInputs(next);
+    setMasks({});
+  };
 
   const { run, stop, running, progress } = useUpscaleJob();
 
@@ -44,13 +59,18 @@ const Home = () => {
 
   const onRun = async () => {
     setShowSettings(false);
-    const result = await run(inputs);
+    // Only send masks for images that are still in the job.
+    const inJob = new Set(allImages);
+    const jobMasks = Object.fromEntries(
+      Object.entries(masks).filter(([image]) => inJob.has(image)),
+    );
+    const result = await run(inputs, jobMasks);
     setOutcome(result);
     setView("results");
   };
 
   const onDone = () => {
-    setInputs(EMPTY_INPUTS);
+    changeInputs(EMPTY_INPUTS);
     setOutcome(null);
     setView("start");
   };
@@ -77,12 +97,22 @@ const Home = () => {
       ) : (
         <StartScreen
           inputs={inputs}
-          setInputs={setInputs}
+          setInputs={changeInputs}
           onRun={onRun}
+          markedCount={allImages.filter((image) => masks[image]).length}
+          onRemoveLogos={() => setEditingMasks(true)}
           onStop={stop}
           onOpenSettings={() => setShowSettings(true)}
           running={running}
           progress={progress}
+        />
+      )}
+      {editingMasks && allImages.length > 0 && (
+        <RemoveAreaEditor
+          images={allImages}
+          masks={masks}
+          onChange={setMasks}
+          onClose={() => setEditingMasks(false)}
         />
       )}
     </div>

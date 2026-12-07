@@ -6,6 +6,7 @@ import decodePath from "../../common/decode-path";
 import logit from "../utils/logit";
 import { applyProductFraming } from "../utils/product-framing";
 import { copyMetadata } from "../utils/copy-metadata";
+import { removeMarkedArea } from "../utils/remove-area";
 
 sharp.cache(false);
 
@@ -27,7 +28,7 @@ const convertImage = async (
     `${path.parse(imagePath).name}_converted.${format}`,
   );
 
-  if (fs.existsSync(outFile) && !payload.overwrite) {
+  if (fs.existsSync(outFile) && !payload.overwrite && !payload.removeAreaMask) {
     logit("✅ Already converted at: ", outFile);
     return { output: outFile };
   }
@@ -36,7 +37,11 @@ const convertImage = async (
     logit("🔁 Converting: ", JSON.stringify({ ...payload, imagePath, outFile }));
     // Decode once (applying EXIF rotation) into a lossless buffer, so the
     // only lossy step is the final save.
-    const source = await sharp(imagePath).rotate().png({ compressionLevel: 0 }).toBuffer();
+    const source =
+      (payload.removeAreaMask
+        ? await removeMarkedArea(imagePath, payload.removeAreaMask)
+        : null) ??
+      (await sharp(imagePath).rotate().png({ compressionLevel: 0 }).toBuffer());
     await fs.promises.mkdir(outputDir, { recursive: true });
     const result = await applyProductFraming(
       outFile,

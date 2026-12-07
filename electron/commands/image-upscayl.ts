@@ -27,6 +27,7 @@ import {
   isProductFramingEnabled,
 } from "../utils/product-framing";
 import { prepareImage, PreparedImage } from "../utils/prepare-input";
+import { prepareWithAreaRemoved } from "../utils/remove-area";
 
 const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
   const mainWindow = getMainWindow();
@@ -82,7 +83,8 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
   }
 
   // UPSCALE
-  if (fs.existsSync(outFile) && !overwrite) {
+  // With areas to remove the output always differs, so never reuse one.
+  if (fs.existsSync(outFile) && !overwrite && !payload.removeAreaMask) {
     // If already upscayled, just output that file
     logit("✅ Already upscayled at: ", outFile);
     mainWindow.webContents.send(ELECTRON_COMMANDS.UPSCAYL_DONE, outFile);
@@ -106,11 +108,27 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
       }),
     );
     // upscayl-bin can't read some formats (AVIF): decode those to a temp PNG.
-    let prepared: PreparedImage;
-    try {
-      prepared = await prepareImage(
-        decodeURIComponent(inputDir) + slash + decodeURIComponent(fileNameWithExt),
+    let prepared: PreparedImage | null = null;
+    const sourcePath =
+      decodeURIComponent(inputDir) + slash + decodeURIComponent(fileNameWithExt);
+    if (payload.removeAreaMask) {
+      mainWindow.webContents.send(
+        ELECTRON_COMMANDS.UPSCAYL_PROGRESS,
+        "Removing marked areas before upscaling",
       );
+      try {
+        prepared = await prepareWithAreaRemoved(sourcePath, payload.removeAreaMask);
+      } catch (error) {
+        logit("❌ Could not remove marked area: ", error);
+        mainWindow.webContents.send(
+          ELECTRON_COMMANDS.UPSCAYL_ERROR,
+          `Could not remove the marked area from ${fileNameWithExt}: ${error}`,
+        );
+        return;
+      }
+    }
+    try {
+      prepared = prepared ?? (await prepareImage(sourcePath));
     } catch (error) {
       logit("❌ Could not read image: ", error);
       mainWindow.webContents.send(
@@ -173,7 +191,7 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
       return;
     };
     const onClose = async () => {
-      prepared.cleanup();
+      prepared?.cleanup();
       if (!failed && !stopped) {
         logit("💯 Done upscaling");
         // Free up memory
