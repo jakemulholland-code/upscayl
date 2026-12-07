@@ -43,6 +43,7 @@ const convertImage = async (
       {
         minDimension: payload.minDimension,
         productFillPercent: payload.productFillPercent,
+        padToSquare: payload.padToSquare,
         compression: payload.compression,
         merchantLimits: payload.merchantLimits,
         maxLongestSide: payload.maxLongestSide,

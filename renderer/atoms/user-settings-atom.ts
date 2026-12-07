@@ -102,6 +102,9 @@ export const productFillPercentAtom = atomWithStorage<number>(
   0,
 );
 
+/** Pad non-square outputs onto a white square canvas. Off by default. */
+export const padToSquareAtom = atomWithStorage<boolean>("pdPadToSquare", false);
+
 /**
  * Keep outputs within Google Merchant Center's image limits (64 megapixels,
  * 16 MB), shrinking them if needed. On by default.

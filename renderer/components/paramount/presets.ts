@@ -9,6 +9,7 @@ import {
   maxLongestSideAtom,
   merchantLimitsAtom,
   minDimensionAtom,
+  padToSquareAtom,
   productFillPercentAtom,
   saveImageAsAtom,
   scaleAtom,
@@ -40,6 +41,8 @@ export type Preset = {
   minDimension: number;
   /** Product fill % on plain backgrounds (0 = off). */
   productFillPercent: number;
+  /** Pad non-square images onto a white square canvas. */
+  padToSquare: boolean;
   /** Keep within Google Merchant Center's 64 MP / 16 MB limits. */
   merchantLimits: boolean;
   /** Copy EXIF and other metadata from the original. */
@@ -56,6 +59,7 @@ const STARTER_EXTRAS = {
   customWidth: 1000,
   model: DEFAULT_MODEL,
   copyMetadata: false,
+  padToSquare: false,
 };
 
 /** Fills in fields added after a preset was saved. */
@@ -76,6 +80,7 @@ export const STARTER_PRESETS: Preset[] = [
     productFillPercent: 75,
     merchantLimits: true,
     ...STARTER_EXTRAS,
+    padToSquare: true,
   },
   {
     id: "starter-web",
@@ -179,6 +184,7 @@ export const summarise = (p: PresetSettings) => {
   if (p.maxLongestSide > 0) parts.push(`max ${p.maxLongestSide}px`);
   if (p.minDimension > 0) parts.push(`min ${p.minDimension}px`);
   if (p.productFillPercent > 0) parts.push(`fill ${p.productFillPercent}%`);
+  if (p.padToSquare) parts.push("square");
   if (p.merchantLimits) parts.push("GMC limits");
   if (p.upscale && p.model !== DEFAULT_MODEL) parts.push(modelName(p.model));
   if (p.copyMetadata) parts.push("keeps metadata");
@@ -200,6 +206,7 @@ const sameSettings = (a: PresetSettings, b: PresetSettings) =>
   a.maxLongestSide === b.maxLongestSide &&
   a.minDimension === b.minDimension &&
   a.productFillPercent === b.productFillPercent &&
+  a.padToSquare === b.padToSquare &&
   a.merchantLimits === b.merchantLimits;
 
 const newId = () =>
@@ -219,6 +226,7 @@ export function usePresets() {
   const [minDimension, setMinDimension] = useAtom(minDimensionAtom);
   const [productFillPercent, setProductFill] = useAtom(productFillPercentAtom);
   const [merchantLimits, setMerchantLimits] = useAtom(merchantLimitsAtom);
+  const [padToSquare, setPadToSquare] = useAtom(padToSquareAtom);
   const [useCustomWidth, setUseCustomWidth] = useAtom(useCustomWidthAtom);
   const [customWidth, setCustomWidth] = useAtom(customWidthAtom);
   const [model, setModel] = useAtom(selectedModelIdAtom);
@@ -240,6 +248,7 @@ export function usePresets() {
     maxLongestSide,
     minDimension,
     productFillPercent,
+    padToSquare,
     merchantLimits,
   };
 
@@ -254,6 +263,7 @@ export function usePresets() {
     setMinDimension(p.minDimension);
     setProductFill(p.productFillPercent);
     setMerchantLimits(p.merchantLimits);
+    setPadToSquare(p.padToSquare);
     setCopyMetadata(p.copyMetadata);
     if (p.upscale) {
       setModel(p.model);

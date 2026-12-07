@@ -20,6 +20,8 @@ export type ImageUpscaylPayload = {
   minDimension?: number;
   /** Product fill % along its longest side on a square canvas (0 = off). */
   productFillPercent?: number;
+  /** Pad non-square outputs onto a white square canvas. */
+  padToSquare?: boolean;
   /** Keep within Google Merchant Center limits (64 MP, 16 MB). */
   merchantLimits?: boolean;
   /** Largest allowed width or height in px (0 = off). */
@@ -48,6 +50,8 @@ export type DoubleUpscaylPayload = {
   minDimension?: number;
   /** Product fill % along its longest side on a square canvas (0 = off). */
   productFillPercent?: number;
+  /** Pad non-square outputs onto a white square canvas. */
+  padToSquare?: boolean;
   /** Keep within Google Merchant Center limits (64 MP, 16 MB). */
   merchantLimits?: boolean;
   /** Largest allowed width or height in px (0 = off). */
@@ -73,6 +77,8 @@ export type BatchUpscaylPayload = {
   minDimension?: number;
   /** Product fill % along its longest side on a square canvas (0 = off). */
   productFillPercent?: number;
+  /** Pad non-square outputs onto a white square canvas. */
+  padToSquare?: boolean;
   /** Keep within Google Merchant Center limits (64 MP, 16 MB). */
   merchantLimits?: boolean;
   /** Largest allowed width or height in px (0 = off). */
@@ -88,6 +94,7 @@ export type ConvertImagePayload = {
   overwrite: boolean;
   minDimension?: number;
   productFillPercent?: number;
+  padToSquare?: boolean;
   merchantLimits?: boolean;
   maxLongestSide?: number;
   copyMetadata?: boolean;

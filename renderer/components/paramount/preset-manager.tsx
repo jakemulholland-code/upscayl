@@ -281,6 +281,18 @@ function PresetEditor({
         </Field>
 
         <Field
+          label="Pad to square"
+          hint="Adds a white border so the image is square."
+        >
+          <input
+            type="checkbox"
+            className="toggle"
+            checked={draft.padToSquare}
+            onChange={() => set("padToSquare", !draft.padToSquare)}
+          />
+        </Field>
+
+        <Field
           label="Copy metadata"
           hint="Keeps EXIF and other details from the original."
         >

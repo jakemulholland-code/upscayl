@@ -14,6 +14,11 @@ export type ProductFramingOptions = {
    * the product's longest side on a square canvas. 0 or undefined = off.
    */
   productFillPercent?: number;
+  /**
+   * Pad non-square images with white (centred) so width = height. Runs after
+   * the product fill, so it catches images that step couldn't frame.
+   */
+  padToSquare?: boolean;
   /** Upscayl's compression setting (0 = best quality). */
   compression?: number | string;
   /**
@@ -65,6 +70,7 @@ const BACKGROUND_THRESHOLD = 24;
 export const isProductFramingEnabled = (opts: ProductFramingOptions) =>
   (opts.minDimension ?? 0) > 0 ||
   (opts.productFillPercent ?? 0) > 0 ||
+  opts.padToSquare === true ||
   opts.merchantLimits === true ||
   (opts.maxLongestSide ?? 0) > 0;
 
@@ -177,7 +183,8 @@ const fitFileSize = async (
  * 1. Product fill: trims the plain background around the product, then pads it
  *    back onto a square canvas (in the background colour) so the product's
  *    longest side is at least `productFillPercent`% of the canvas.
- * 2. Minimum size: if width or height is still below `minDimension`, enlarges
+ * 2. Pad to square: centres a non-square image on a white square canvas.
+ * 3. Minimum size: if width or height is still below `minDimension`, enlarges
  *    the image (Lanczos) so both are at least that size.
  * Images whose corners aren't a plain, matching colour are not reframed (we
  * can't tell product from background), and a warning is returned instead.
@@ -196,6 +203,7 @@ export const applyProductFraming = async (
   const compression = Number(opts.compression) || 0;
   const ext = path.extname(file).slice(1).toLowerCase();
   const warnings: string[] = [];
+  const info: string[] = [];
 
   const original = source ?? (await fs.promises.readFile(file));
   const meta = await sharp(original).metadata();
@@ -209,8 +217,10 @@ export const applyProductFraming = async (
     const corners = await readCorners(original, width, height);
     const plain = corners.every((c) => similar(c, corners[0]));
     if (!plain) {
-      warnings.push(
-        `${path.basename(file)}: background isn't a plain colour, so the product fill wasn't applied.`,
+      // With pad-to-square on the image still ends up square, so this is
+      // expected rather than something to check.
+      (opts.padToSquare === true ? info : warnings).push(
+        `${path.basename(file)}: background isn't a plain colour, so the product fill wasn't applied${opts.padToSquare === true ? " (padded to square instead)" : ""}.`,
       );
     } else {
       const bg = corners[0];
@@ -255,6 +265,29 @@ export const applyProductFraming = async (
     }
   }
 
+  // Pad to square: centre the image on a white canvas the size of its
+  // longest side. Done before the minimum size so a square output reaches
+  // the minimum on both sides.
+  if (opts.padToSquare === true && width > 0 && height > 0 && width !== height) {
+    const side = Math.max(width, height);
+    const left = Math.floor((side - width) / 2);
+    const top = Math.floor((side - height) / 2);
+    pipeline = await sharp(pipeline)
+      .extend({
+        left,
+        right: side - width - left,
+        top,
+        bottom: side - height - top,
+        background: { r: 255, g: 255, b: 255, alpha: 1 },
+      })
+      .toBuffer();
+    info.push(
+      `${path.basename(file)}: padded from ${width}x${height} to ${side}x${side} with a white background.`,
+    );
+    width = height = side;
+    changed = true;
+  }
+
   if (minDimension > 0 && (width < minDimension || height < minDimension)) {
     const factor = minDimension / Math.min(width, height);
     const newWidth = Math.max(minDimension, Math.ceil(width * factor));
@@ -270,7 +303,6 @@ export const applyProductFraming = async (
     changed = true;
   }
 
-  const info: string[] = [];
   const limits = opts.merchantLimits === true;
 
   // Maximum size: shrink so the longest side fits, but never below the

@@ -16,6 +16,7 @@ import {
   gpuIdAtom,
   maxLongestSideAtom,
   merchantLimitsAtom,
+  padToSquareAtom,
   minDimensionAtom,
   noImageProcessingAtom,
   overwriteAtom,
@@ -99,6 +100,7 @@ export function useUpscaleJob() {
     minDimension: useAtomValue(minDimensionAtom),
     productFillPercent: useAtomValue(productFillPercentAtom),
     merchantLimits: useAtomValue(merchantLimitsAtom),
+    padToSquare: useAtomValue(padToSquareAtom),
     maxLongestSide: useAtomValue(maxLongestSideAtom),
     upscale: useAtomValue(upscaleEnabledAtom),
     rememberOutputFolder: useAtomValue(rememberOutputFolderAtom),
@@ -213,6 +215,7 @@ export function useUpscaleJob() {
     minDimension: settings.minDimension,
     productFillPercent: settings.productFillPercent,
     merchantLimits: settings.merchantLimits,
+    padToSquare: settings.padToSquare,
     maxLongestSide: settings.maxLongestSide,
   });
 
@@ -303,6 +306,7 @@ export function useUpscaleJob() {
           minDimension: base.minDimension,
           productFillPercent: base.productFillPercent,
           merchantLimits: base.merchantLimits,
+          padToSquare: base.padToSquare,
           maxLongestSide: base.maxLongestSide,
           copyMetadata: settings.copyMetadata,
         } as ConvertImagePayload);

@@ -2,6 +2,7 @@ import {
   maxLongestSideAtom,
   merchantLimitsAtom,
   minDimensionAtom,
+  padToSquareAtom,
   productFillPercentAtom,
 } from "@/atoms/user-settings-atom";
 import { translationAtom } from "@/atoms/translations-atom";
@@ -19,6 +20,7 @@ export function InputProductFraming() {
   const [productFill, setProductFill] = useAtom(productFillPercentAtom);
   const [merchantLimits, setMerchantLimits] = useAtom(merchantLimitsAtom);
   const [maxSide, setMaxSide] = useAtom(maxLongestSideAtom);
+  const [padToSquare, setPadToSquare] = useAtom(padToSquareAtom);
   const t = useAtomValue(translationAtom);
 
   return (
@@ -125,6 +127,26 @@ export function InputProductFraming() {
             className={inputClass}
           />
           <span className="text-xs">%</span>
+        </div>
+      </div>
+
+      {/* PAD TO SQUARE */}
+      <div>
+        <div className="flex flex-col gap-1">
+          <p className="text-sm font-medium uppercase">Pad to square</p>
+          <p className="text-xs text-base-content/80">
+            Centres non-square images on a white square canvas (the size of
+            the longest side) after upscaling, before the minimum size is
+            applied. Images already framed by Product fill are left as they are.
+          </p>
+        </div>
+        <div className="mt-2 flex items-center gap-2">
+          <input
+            type="checkbox"
+            className="toggle"
+            checked={padToSquare}
+            onChange={() => setPadToSquare(!padToSquare)}
+          />
         </div>
       </div>
 
