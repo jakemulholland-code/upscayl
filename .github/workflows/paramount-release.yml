@@ -1,0 +1,164 @@
+# Builds the Paramount Upscaler installers for Windows and Mac (Apple Silicon)
+# on GitHub's own machines, checks they start, and attaches them to a draft
+# GitHub Release in this repo when a "paramount-v*" tag is pushed (for
+# example paramount-v2.15.1). The tag's number becomes the app's version.
+#
+# Run it by hand from the Actions tab (Run workflow) to build and check the
+# installers without releasing; they're then kept as downloads on the run
+# for 7 days.
+#
+# The tags use a "paramount-" prefix so upstream Upscayl's own v* tags never
+# start a build here. Nothing is code-signed: see RELEASING.md.
+name: Paramount release
+
+on:
+  push:
+    tags:
+      - "paramount-v*"
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            builder: --win nsis --x64
+            artifact: dist/*.exe
+          # macos-latest is Apple Silicon. Logo removal's runtime
+          # (onnxruntime-node) has no Intel Mac build, so there's no Intel one.
+          - os: macos-latest
+            builder: --mac dmg --arm64
+            artifact: dist/*.dmg
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Set the version from the tag
+        if: startsWith(github.ref, 'refs/tags/paramount-v')
+        run: npm version "${GITHUB_REF_NAME#paramount-v}" --no-git-tag-version --allow-same-version
+
+      # The logo removal models are too big for git, so they're fetched from
+      # Hugging Face and checked against the files the app was built with.
+      - name: Cache the logo removal models
+        id: models
+        uses: actions/cache@v4
+        with:
+          path: resources/inpaint/*.onnx
+          key: inpaint-1faef530-d2a7720d
+
+      - name: Download the logo removal models
+        if: steps.models.outputs.cache-hit != 'true'
+        run: |
+          curl -fL --retry 3 -o resources/inpaint/lama_fp32.onnx \
+            https://huggingface.co/Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx
+          curl -fL --retry 3 -o resources/inpaint/text_det.onnx \
+            https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv4/ch_PP-OCRv4_det_infer.onnx
+
+      - name: Check the models
+        run: |
+          cat > models.sha256 <<'EOF'
+          1faef5301d78db7dda502fe59966957ec4b79dd64e16f03ed96913c7a4eb68d6  resources/inpaint/lama_fp32.onnx
+          d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9  resources/inpaint/text_det.onnx
+          EOF
+          if command -v sha256sum >/dev/null; then sha256sum -c models.sha256; else shasum -a 256 -c models.sha256; fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the app
+        run: npx tsc && npm run build
+
+      - name: Build the installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder ${{ matrix.builder }} --publish never
+
+      # What the person who installs it would hit first: the app's own native
+      # modules and upscaler failing to load, or the window crashing on open.
+      - name: Check the Mac app starts
+        if: runner.os == 'macOS'
+        run: |
+          APP="dist/mac-arm64/Paramount Upscaler.app"
+          RES="$APP/Contents/Resources"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          ls -la "$RES/bin" "$RES/inpaint" "$RES/models" | head -40
+          ELECTRON_RUN_AS_NODE=1 "$APP/Contents/MacOS/Paramount Upscaler" -e \
+            "const m = process.argv[1]; require(m + '/onnxruntime-node'); require(m + '/sharp'); console.log('Native modules load')" \
+            "$RES/app.asar.unpacked/node_modules"
+          set +e
+          "$RES/bin/upscayl-bin" -h > bin.log 2>&1
+          code=$?
+          set -e
+          head -5 bin.log
+          if [ "$code" -ge 126 ]; then echo "upscayl-bin can't run (exit $code)"; exit 1; fi
+          "$APP/Contents/MacOS/Paramount Upscaler" > app.log 2>&1 &
+          pid=$!
+          sleep 30
+          if ! kill -0 "$pid" 2>/dev/null; then echo "The app quit or crashed:"; cat app.log; exit 1; fi
+          echo "The app is still running after 30 s"
+          kill "$pid"
+          tail -40 app.log
+
+      - name: Check the Windows app starts
+        if: runner.os == 'Windows'
+        run: |
+          APP="dist/win-unpacked"
+          ls -la "$APP/resources/bin" "$APP/resources/inpaint" "$APP/resources/models" | head -40
+          ELECTRON_RUN_AS_NODE=1 "$APP/Paramount Upscaler.exe" -e \
+            "const m = process.argv[1]; require(m + '/onnxruntime-node'); require(m + '/sharp'); console.log('Native modules load')" \
+            "$APP/resources/app.asar.unpacked/node_modules"
+          "$APP/Paramount Upscaler.exe" > app.log 2>&1 &
+          sleep 30
+          if ! tasklist //FI "IMAGENAME eq Paramount Upscaler.exe" | grep -q "Paramount Upscaler.exe"; then
+            echo "The app quit or crashed:"; cat app.log; exit 1
+          fi
+          echo "The app is still running after 30 s"
+          taskkill //F //IM "Paramount Upscaler.exe" || true
+          tail -40 app.log
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ runner.os }}
+          path: ${{ matrix.artifact }}
+          retention-days: 7
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/paramount-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          **Windows:** download **paramount-upscaler-…-win.exe** below and run it.
+          The installer isn't code-signed, so Windows SmartScreen will warn: choose **More info**, then **Run anyway**.
+
+          **Mac (Apple Silicon, M1 or newer):** download **paramount-upscaler-…-mac.dmg**, open it and drag Paramount Upscaler into Applications.
+          The app isn't notarised by Apple, so the first time you open it macOS will refuse: open **System Settings > Privacy & Security**, scroll down and click **Open Anyway** next to Paramount Upscaler.
+          Intel Macs aren't supported.
+          EOF
+          gh release create "$GITHUB_REF_NAME" out/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --draft \
+            --title "Paramount Upscaler ${GITHUB_REF_NAME#paramount-v}" \
+            --notes-file notes.md
