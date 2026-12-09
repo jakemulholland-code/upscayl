@@ -14,7 +14,8 @@ sharp.cache(false);
  * Converts or compresses one image without AI upscaling: re-saves it in the
  * chosen format and quality, applying the same size rules (product fill,
  * minimum and maximum size, Merchant Center limits) as upscaled images.
- * Never overwrites the original: outputs get a "_converted" suffix.
+ * Never overwrites the original: next to it, outputs get a "_converted"
+ * suffix; in a separate output folder they keep the original name.
  */
 const convertImage = async (
   _event: unknown,
@@ -25,10 +26,17 @@ const convertImage = async (
   const format = payload.saveImageAs === "jpeg" ? "jpg" : payload.saveImageAs;
   const outFile = path.join(
     outputDir,
-    `${path.parse(imagePath).name}_converted.${format}`,
+    payload.keepFileName
+      ? `${path.parse(imagePath).name}.${format}`
+      : `${path.parse(imagePath).name}_converted.${format}`,
   );
 
-  if (fs.existsSync(outFile) && !payload.overwrite && !payload.removeAreaMask) {
+  if (
+    fs.existsSync(outFile) &&
+    !payload.overwrite &&
+    !payload.removeAreaMask &&
+    !payload.keepFileName
+  ) {
     logit("✅ Already converted at: ", outFile);
     return { output: outFile };
   }

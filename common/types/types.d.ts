@@ -28,6 +28,12 @@ export type ImageUpscaylPayload = {
   maxLongestSide?: number;
   /** PNG data URL whose opaque pixels mark areas (logos) to remove first. */
   removeAreaMask?: string;
+  /**
+   * Save as "<original name>.<ext>" (as folder upscales do) instead of adding
+   * an "_upscayl_<size>_<model>" suffix. Only set when the output folder is
+   * not the original's folder, so originals are never overwritten.
+   */
+  keepFileName?: boolean;
 };
 
 export type DoubleUpscaylPayload = {
@@ -102,6 +108,8 @@ export type ConvertImagePayload = {
   copyMetadata?: boolean;
   /** PNG data URL whose opaque pixels mark areas (logos) to remove first. */
   removeAreaMask?: string;
+  /** Save as "<original name>.<ext>" instead of "<name>_converted.<ext>". */
+  keepFileName?: boolean;
 };
 
 /** What the user dropped or picked, sorted into images and folders. */

@@ -228,6 +228,17 @@ export function useUpscaleJob() {
       ? settings.savedOutputPath
       : sourceFolder;
 
+  /**
+   * Whether an image's output can keep its original name: only when it goes
+   * to a different folder from the original, so the original can't be
+   * overwritten. Matches folder upscales, which also keep names.
+   */
+  const keepsFileName = (sourceFolder: string) => {
+    const norm = (p: string) =>
+      p.replace(/[\\/]+$/, "").replace(/\\/g, "/").toLowerCase();
+    return norm(outputFor(sourceFolder)) !== norm(sourceFolder);
+  };
+
   const notify = (body: string) => {
     if (settings.turnOffNotifications) return;
     try {
@@ -260,6 +271,7 @@ export function useUpscaleJob() {
             outputPath: outputFor(getDirectoryFromPath(image)),
             overwrite: settings.overwrite,
             removeAreaMask: masksRef.current[image],
+            keepFileName: keepsFileName(getDirectoryFromPath(image)),
           } as ImageUpscaylPayload;
           window.electron.send<ImageUpscaylPayload>(
             ELECTRON_COMMANDS.UPSCAYL,
@@ -318,6 +330,7 @@ export function useUpscaleJob() {
           maxLongestSide: base.maxLongestSide,
           copyMetadata: settings.copyMetadata,
           removeAreaMask: masksRef.current[image],
+          keepFileName: keepsFileName(getDirectoryFromPath(image)),
         } as ConvertImagePayload);
       if (result.error) {
         messagesRef.current.push(`${fileName(image)}: ${result.error}`);

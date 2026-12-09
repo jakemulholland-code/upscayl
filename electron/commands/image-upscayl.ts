@@ -54,15 +54,19 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
   const fileNameWithExt = getFilenameFromPath(imagePath);
   const fileName = parse(fileNameWithExt).name;
 
-  const outFile =
-    outputDir +
-    slash +
-    fileName +
-    "_upscayl_" +
-    (useCustomWidth ? `${customWidth}px_` : `${scale}x_`) +
-    model +
-    "." +
-    saveImageAs;
+  // In a separate output folder, keep the original name (SKU.webp), the
+  // same as folder upscales. Next to the original, add a suffix so the
+  // original is never overwritten.
+  const outFile = payload.keepFileName
+    ? outputDir + slash + fileName + "." + saveImageAs
+    : outputDir +
+      slash +
+      fileName +
+      "_upscayl_" +
+      (useCustomWidth ? `${customWidth}px_` : `${scale}x_`) +
+      model +
+      "." +
+      saveImageAs;
 
   const isDefaultModel = model in MODELS;
 
@@ -84,7 +88,14 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
 
   // UPSCALE
   // With areas to remove the output always differs, so never reuse one.
-  if (fs.existsSync(outFile) && !overwrite && !payload.removeAreaMask) {
+  // A plain name doesn't record the size or model, so an existing file may
+  // be from other settings: always redo it, as folder upscales do.
+  if (
+    fs.existsSync(outFile) &&
+    !overwrite &&
+    !payload.removeAreaMask &&
+    !payload.keepFileName
+  ) {
     // If already upscayled, just output that file
     logit("✅ Already upscayled at: ", outFile);
     mainWindow.webContents.send(ELECTRON_COMMANDS.UPSCAYL_DONE, outFile);
