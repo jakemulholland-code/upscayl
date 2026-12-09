@@ -36,9 +36,9 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -59,6 +59,7 @@ jobs:
       - name: Download the logo removal models
         if: steps.models.outputs.cache-hit != 'true'
         run: |
+          mkdir -p resources/inpaint
           curl -fL --retry 3 -o resources/inpaint/lama_fp32.onnx \
             https://huggingface.co/Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx
           curl -fL --retry 3 -o resources/inpaint/text_det.onnx \
