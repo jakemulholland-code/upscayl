@@ -2,7 +2,8 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import sharp from "sharp";
-import * as ort from "onnxruntime-node";
+import type * as Ort from "onnxruntime-node";
+import { loadOnnx } from "./load-onnx";
 import { inpaintModelPath } from "./get-resource-paths";
 import logit from "./logit";
 
@@ -15,12 +16,12 @@ const DILATE = 4;
 /** Mask alpha at or above this counts as painted. */
 const THRESHOLD = 32;
 
-let sessionPromise: Promise<ort.InferenceSession> | null = null;
+let sessionPromise: Promise<Ort.InferenceSession> | null = null;
 
 const getSession = () => {
   if (!sessionPromise) {
     logit("🧽 Loading area removal model: ", inpaintModelPath);
-    sessionPromise = ort.InferenceSession.create(inpaintModelPath).catch(
+    sessionPromise = loadOnnx().InferenceSession.create(inpaintModelPath).catch(
       (error) => {
         sessionPromise = null;
         throw error;
@@ -155,6 +156,7 @@ export const removeMarkedArea = async (
   }
 
   const session = await getSession();
+  const ort = loadOnnx();
   const started = Date.now();
   const outputs = await session.run({
     [session.inputNames[0]]: new ort.Tensor("float32", image, [1, 3, MODEL_SIZE, MODEL_SIZE]),

@@ -7,6 +7,13 @@ exports.default = async function notarizing(context) {
     return;
   }
 
+  // Without Apple Developer credentials (APPLEID, APPLEIDPASS, TEAMID in
+  // .env) skip notarisation, so an unsigned Mac build still completes.
+  if (!process.env.APPLEID || !process.env.APPLEIDPASS || !process.env.TEAMID) {
+    console.log("Skipping notarisation: no Apple Developer credentials set.");
+    return;
+  }
+
   const appName = context.packager.appInfo.productFilename;
 
   return await notarize({

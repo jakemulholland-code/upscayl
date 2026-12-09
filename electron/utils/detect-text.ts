@@ -1,5 +1,6 @@
 import sharp from "sharp";
-import * as ort from "onnxruntime-node";
+import type * as Ort from "onnxruntime-node";
+import { loadOnnx } from "./load-onnx";
 import { textDetectionModelPath } from "./get-resource-paths";
 import logit from "./logit";
 
@@ -26,12 +27,12 @@ export type DetectedBox = {
   score: number;
 };
 
-let sessionPromise: Promise<ort.InferenceSession> | null = null;
+let sessionPromise: Promise<Ort.InferenceSession> | null = null;
 
 const getSession = () => {
   if (!sessionPromise) {
     logit("🔎 Loading text detection model: ", textDetectionModelPath);
-    sessionPromise = ort.InferenceSession.create(textDetectionModelPath).catch(
+    sessionPromise = loadOnnx().InferenceSession.create(textDetectionModelPath).catch(
       (error) => {
         sessionPromise = null;
         throw error;
@@ -77,6 +78,7 @@ export const detectText = async (imagePath: string): Promise<DetectedBox[]> => {
   }
 
   const session = await getSession();
+  const ort = loadOnnx();
   const started = Date.now();
   const outputs = await session.run({
     [session.inputNames[0]]: new ort.Tensor("float32", input, [1, 3, h, w]),
