@@ -96,12 +96,11 @@ jobs:
           ELECTRON_RUN_AS_NODE=1 "$APP/Contents/MacOS/Paramount Upscaler" -e \
             "const m = process.argv[1]; require(m + '/onnxruntime-node'); require(m + '/sharp'); console.log('Native modules load')" \
             "$PWD/$RES/app.asar/node_modules"
-          set +e
-          "$RES/bin/upscayl-bin" -h > bin.log 2>&1
-          code=$?
-          set -e
+          # upscayl-bin exits non-zero after printing its help, so check it
+          # printed it (it can't if macOS won't run it) rather than the code.
+          "$RES/bin/upscayl-bin" -h > bin.log 2>&1 || true
           head -5 bin.log
-          if [ "$code" -ge 126 ]; then echo "upscayl-bin can't run (exit $code)"; exit 1; fi
+          if ! grep -q "Usage: upscayl-bin" bin.log; then echo "upscayl-bin can't run"; exit 1; fi
           "$APP/Contents/MacOS/Paramount Upscaler" > app.log 2>&1 &
           pid=$!
           sleep 30
