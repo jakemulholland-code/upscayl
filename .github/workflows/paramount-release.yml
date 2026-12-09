@@ -95,7 +95,7 @@ jobs:
           ls -la "$RES/bin" "$RES/inpaint" "$RES/models" | head -40
           ELECTRON_RUN_AS_NODE=1 "$APP/Contents/MacOS/Paramount Upscaler" -e \
             "const m = process.argv[1]; require(m + '/onnxruntime-node'); require(m + '/sharp'); console.log('Native modules load')" \
-            "$RES/app.asar.unpacked/node_modules"
+            "$PWD/$RES/app.asar.unpacked/node_modules"
           set +e
           "$RES/bin/upscayl-bin" -h > bin.log 2>&1
           code=$?
@@ -117,7 +117,7 @@ jobs:
           ls -la "$APP/resources/bin" "$APP/resources/inpaint" "$APP/resources/models" | head -40
           ELECTRON_RUN_AS_NODE=1 "$APP/Paramount Upscaler.exe" -e \
             "const m = process.argv[1]; require(m + '/onnxruntime-node'); require(m + '/sharp'); console.log('Native modules load')" \
-            "$APP/resources/app.asar.unpacked/node_modules"
+            "$(pwd -W)/$APP/resources/app.asar.unpacked/node_modules"
           "$APP/Paramount Upscaler.exe" > app.log 2>&1 &
           sleep 30
           if ! tasklist //FI "IMAGENAME eq Paramount Upscaler.exe" | grep -q "Paramount Upscaler.exe"; then
